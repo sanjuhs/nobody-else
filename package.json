@@ -1,0 +1,28 @@
+{
+  "name": "nobody-else",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A woman who does not exist, drawn live in the browser by WebGPU, with long hair that moves. Built on Nobody by Ediz Ege Mercan.",
+  "license": "MIT",
+  "author": "sanjuhs",
+  "homepage": "https://github.com/sanjuhs/nobody-else",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sanjuhs/nobody-else.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "count": "node tools/count-lines.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.3.7"
+  },
+  "contributors": [
+    "Ediz Ege Mercan (Nobody, the engine this is built on)"
+  ]
+}

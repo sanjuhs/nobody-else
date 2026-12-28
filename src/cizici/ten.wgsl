@@ -1,0 +1,20 @@
+/** Kaydın rengi; sakal gölgesi soğutur. */
+fn tenRengi(d: Deri) -> vec3f { return mix(deriRenk(d.melanin, d.kan, d.oksijen), vec3f(0.05, 0.055, 0.065), SAKAL * d.sakal); }
+// Kılın deriye etkisi: 0: saç tabakası (kilT: τ̄/1,5; ileri albedo), 1: kök karartması ve sakal gölgesi çarpanı (kilK). birles.wgsl birleştirir. Kıl yokken 1×1 etkisiz doku.
+@bag var kilH: texture_2d_array<f32>;
+/** Derinin alanı kaç katına çıktı (fizik gerinimi). */
+fn alanKat(uv: vec2f) -> f32 { let e = textureSampleLevel(yuzH, orn, uv, 0, 0.0).xyz; return sqrt(max(0.2, (1.0 + 2.0 * e.x) * (1.0 + 2.0 * e.y) - 4.0 * e.z * e.z)); }
+/** Kıl sayısı değişmez, deri açılır: gerilen yerde örtü ve kök boyası 1 / alan ile seyrelir. Yoksa çekilen yanağın sakalı koyu lekeye dönüyordu (katın altı L* 18, kılsız 27). */
+fn kilTau(uv: vec2f) -> vec4f { let t = textureSampleLevel(kilH, orn, uv, 0, 0.0); return vec4f(t.r / clamp(alanKat(uv), 1.0, 4.0), t.gba); }
+fn kilKok(uv: vec2f) -> vec3f { return pow(max(textureSampleLevel(kilH, orn, uv, 1, 0.0).rgb, vec3f(1e-3)), vec3f(1.0 / clamp(alanKat(uv), 1.0, 4.0))); }
+fn kilIsik(t: vec4f, nw: f32) -> f32 { let e = exp(-1.5 * t.r / max(nw, 0.15)); return e + (1.0 - e) * t.g; }
+fn kilOrtam(t: vec4f) -> f32 { let k = exp(-1.55 * 0.785 * 1.5 * t.r); return k + (1.0 - k) * t.g; }
+// Kan: b/b₀ ve oksijen; basılan yer solar, bırakınca kızarır. Yokken 1×1 etkisiz doku (1, OKS0). 0: gerinim (εuu, εvv, εuv, kPa), 1: kan.
+@bag var yuzH: texture_2d_array<f32>;
+/** HER skin: src/person/person.ts, filled in by src/person/skin.ts. Freckles are extra melanin, so every light, the flashlight and the wet skin see them. q: skin map, mm (middle line x = 199, nose tip y = 240). */
+const HER_MEL = 1.0; const HER_KAN = 1.0; const CIL_GUC = 0.0; const CIL_PAY = 0.5;
+fn cilKar(p: vec2i, t: u32) -> vec4f { var v = vec3u(vec2u(p + 4096), t) * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> vec3u(16u); v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return vec4f(vec4u(v, v.x ^ (v.y >> 7u)) & vec4u(0xffffu)) / 65535.0; }
+/** One size of freckle: soft, slightly irregular discs, one per cell at most. b: cell mm, r: radius mm. */
+fn cilKat(q: vec2f, b: f32, r: f32, t: u32, sik: f32) -> f32 { let u = q / b; let i = vec2i(floor(u)); var o = 0.0; for (var n = 0; n < 9; n++) { let h = i + vec2i(n % 3 - 1, n / 3 - 1); let k = cilKar(h, t); if (k.z > sik) { continue; } let d = (u - vec2f(h) - 0.15 - 0.7 * k.xy) * b; let R = r * (0.55 + 0.9 * k.w); let e = length(d * vec2f(1.0, 0.8 + 0.4 * k.x)) + 0.16 * R * sin(3.0 * atan2(d.y, d.x) + 6.28 * k.y); o = max(o, (1.0 - smoothstep(0.35 * R, R, e)) * (0.35 + 0.65 * k.y)); } return o; }
+fn cil(q: vec2f) -> f32 { if (CIL_GUC <= 0.0) { return 0.0; } let x = abs(q.x - 199.0); let orta = exp(-pow(x / 62.0, 4.0) - pow((q.y - 252.0) / 24.0, 2.0)); let alin = 0.42 * exp(-pow(x / 58.0, 4.0) - pow((q.y - 325.0) / 26.0, 2.0)); let alt = 0.26 * exp(-pow(x / 60.0, 4.0) - pow((q.y - 205.0) / 28.0, 2.0)); let m = clamp(max(orta, max(alin, alt)), 0.0, 1.0); if (m < 0.02) { return 0.0; } let s = CIL_PAY * m; return CIL_GUC * (0.35 + 0.65 * m) * max(max(cilKat(q, 2.6, 0.75, 41u, s), 0.8 * cilKat(q, 1.7, 0.42, 42u, 0.9 * s)), cilKat(q, 6.5, 1.35, 43u, 0.45 * s)); }
+fn kanli(d: Deri, uv: vec2f) -> Deri { var o = d; let k = textureSampleLevel(yuzH, orn, uv, 1, 0.0); let b = max(k.r, 0.0); let taban = mix(0.5, 0.92, clamp((alanKat(uv) - 1.0) * 3.0, 0.0, 1.0)); /* basılan yer solar, çekilen yer solmaz: hedef resimde çekilen yanak kızarır (ton 47 → 42 derece), bizde sararıyordu (44 → 47) */ o.kan *= select(b, mix(b, 1.0, taban), b < 1.0); /* basınç derin damarı boşaltmaz: kan 0 olunca yalnız melanin kalıyor, ten sarı mum gibi duruyordu (yanak a* 3; %30 tabanla 14, dinlenmede 25) */ o.oksijen += k.g - OKS0; let kat_ = alanKat(uv); o.sakal /= clamp(kat_, 1.0, 4.0); o.melanin /= clamp(kat_, 0.75, 2.5); /* gerilen deride melanin de alana yayılır: yalnız kan seyrelince çekilen yanak zeytin sarısına dönüyordu (ton 38 → 49 derece) */ o.melanin *= HER_MEL * (1.0 + cil(uv * 400.0)); o.kan *= HER_KAN; return o; }
