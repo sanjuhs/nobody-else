@@ -30,14 +30,16 @@ fn line_(d: f32, w: f32, px: f32) -> f32 { return saturate(0.5 + (w - d) / max(p
 @fragment fn fs(v: JV) -> JOut {
   let wide = fwidth(v.uv); let V = normalize(S.goz - v.p); var N = normalize(v.n); if (dot(N, V) < 0.0) { N = -N; } let nv = max(dot(N, V), 0.02); let lit = vec3f(jewelLit(0u, v.p), jewelLit(1u, v.p), jewelLit(2u, v.p)); let kind = u32(v.mat + 0.5) % 4u;
   var c = vec3f(0.0); let R = reflect(-V, N); let q = 1.0 - nv; let q5 = q * q * q * q * q; let away = saturate(0.6 + 0.4 * lit.x);
-  if (kind == 0u || kind == 3u) { // polished gold
-    let F0 = select(vec3f(0.95, 0.60, 0.22), vec3f(0.90, 0.66, 0.34), kind == 3u); let m = select(0.16, 0.26, kind == 3u); let F = F0 + (vec3f(1.0) - F0) * q5; let warm = vec3f(0.030, 0.016, 0.010) * S.fon * away; c = F * (jewelGloss(v.p, R, m, lit) + warm) + F0 * 0.10 * jewelGloss(v.p, N, 0.9, lit);
+  if (v.mat > 7.5) { // the hair tie: matt cloth
+    var E = oda(N); for (var i = 0; i < 3; i++) { E += S.isik[i].L * aydinlik(S.isik[i], v.p, N) / PI * lit[i]; } c = vec3f(0.0045, 0.047, 0.030) * E * mix(0.55, 1.15, 0.5 + 0.5 * sin(v.uv.x * 144.0 + 1.5 * sin(v.uv.x * 19.0))) + 0.02 * q5 * E;
+  } else if (kind == 0u || kind == 3u) { // polished gold
+    let F0 = select(vec3f(0.40, 0.185, 0.045), vec3f(0.42, 0.27, 0.11), kind == 3u); let m = select(0.16, 0.26, kind == 3u); let F = F0 + (vec3f(1.0) - F0) * q5; let warm = vec3f(0.030, 0.016, 0.010) * S.fon * away; c = F * (jewelGloss(v.p, R, m, lit) + warm) + F0 * 0.10 * jewelGloss(v.p, N, 0.9, lit);
   } else { // enamelled wing: colour under a clear glossy coat, a little light through it from behind
     let r = v.uv.x; let w = v.uv.y; let px = wide.x + 1e-4; let pw = (wide.y + 1e-5) * 6.0; let cells = 6.0; let x = w * cells; let near = abs(x - round(x)); let mid = abs(fract(x) - 0.5);
     let vein = max(line_(near * max(r, 0.15) * 0.62, 0.020 * (1.25 - 0.6 * r), 0.62 * pw * max(r, 0.15)), line_(abs(r - (0.46 + 0.05 * cos(6.2832 * x))), 0.011, px)); let rim = smoothstep(0.86, 0.95, r) + line_(min(w, 1.0 - w) * r, 0.012, pw / 6.0);
     let dots = line_(length(vec2f((r - 0.885) * 1.0, mid * 0.17)), 0.021, px) + 0.8 * line_(length(vec2f((r - 0.70) * 1.0, mid * 0.17)), 0.013, px);
-    var a = mix(vec3f(0.050, 0.27, 0.285), vec3f(0.022, 0.165, 0.195), smoothstep(0.35, 1.0, r)); a = mix(a, vec3f(0.11, 0.37, 0.36), 0.6 * smoothstep(0.45, 0.0, r)); a = mix(a, vec3f(0.010, 0.085, 0.11), saturate(rim) * 0.8); a = mix(a, vec3f(0.24, 0.55, 0.53), vein * 0.7); a = mix(a, vec3f(0.80, 0.92, 0.88), saturate(dots));
-    var E = oda(N); var B = oda(-N); for (var i = 0; i < 3; i++) { E += S.isik[i].L * aydinlik(S.isik[i], v.p, N) / PI * lit[i]; B += S.isik[i].L * aydinlik(S.isik[i], v.p, -N) / PI * lit[i]; } c = a * E + 0.45 * a * sqrt(a) * B + (0.045 + 0.6 * q5) * jewelGloss(v.p, R, 0.2, lit);
+    var a = mix(vec3f(0.006, 0.165, 0.185), vec3f(0.003, 0.105, 0.128), smoothstep(0.35, 1.0, r)); a = mix(a, vec3f(0.018, 0.24, 0.25), 0.6 * smoothstep(0.45, 0.0, r)); a = mix(a, vec3f(0.008, 0.060, 0.080), saturate(rim) * 0.8); a = mix(a, vec3f(0.07, 0.40, 0.41), vein * 0.75); a = mix(a, vec3f(0.80, 0.92, 0.88), saturate(dots));
+    var E = oda(N); var B = oda(-N); for (var i = 0; i < 3; i++) { E += S.isik[i].L * aydinlik(S.isik[i], v.p, N) / PI * lit[i]; B += S.isik[i].L * aydinlik(S.isik[i], v.p, -N) / PI * lit[i]; } c = a * E + 0.45 * a * sqrt(a) * B + (0.024 + 0.45 * q5) * jewelGloss(v.p, R, 0.2, lit);
   }
   return JOut(vec4f(c, 1.0), (v.s.xy / v.s.w - v.o.xy / v.o.w) * vec2f(0.5, -0.5) + (S.titre - S.titreOnce) / S.ekran);
 }

@@ -44,6 +44,7 @@ import { kilTopla } from './kil_is.ts';
 import { type Bakan, EVI, KameraKolu } from './kamera.ts';
 import { Kilavuz } from './kilavuz.ts';
 import { dikisVer } from './dikis.ts';
+import { HER } from '../person/person.ts';
 import { Cizen, cizenMetin, durusSayi, kilIsit, kilTak, KUMAS_KOSE } from './kopru.ts';
 import { tenVer } from './yumusat.ts';
 import { Perde } from './perde.ts';
@@ -62,7 +63,7 @@ import { ARKA } from '../ortak/arka.ts';
 import { HATSIRA, OKUMA, tekKuyruk } from '../ortak/hatsira.ts';
 import { kareAra } from '../ortak/kare_ara.ts';
 
-const yolla = (m: Gelen, k: Transferable[] = []) => (self as unknown as Worker).postMessage(m, k), POZ: [number, number] = [5, -7], M0 = donus(POZ[1], POZ[0]), POZLAMA = 1.85, EN_COK = 2560 * 1440;
+const yolla = (m: Gelen, k: Transferable[] = []) => (self as unknown as Worker).postMessage(m, k), POZ: [number, number] = HER.pose, M0 = donus(POZ[1], POZ[0]), POZLAMA = 1.85, EN_COK = 2560 * 1440;
 
 /** Işıkların açılışı (sn, ışık kurulunca başlar): [başlar, sürer]. */
 const ACILIS = { yuz: [0, 0.45], dolgu: [0, 0.8], ana: [0.05, 1.05] } as const, ACILDI = 1.15;
@@ -77,7 +78,7 @@ const isiklar = (kam: Kamera, ...pay: V3): Isik[] => STUDYO(HEYKEL, kameraYani(k
 const SIP = uygula(devrik(M0), HEDEF) as V3, siperle = (S: Isik[], M: M3, T: V3): Isik[] => { const k = S[2]; if (k.siper !== undefined) k.siper -= ic(k.u, ekle(ekle(uygula(M, SIP) as V3, T), HEDEF, -1)) / Math.hypot(...k.u); return S; };
 
 /** Yüzün oynayan parçaları: her karede sırayla fizik → kapak → boyun → çizici. */
-interface Yuz { /** derinin yaşı */ yasla(yas: number): void; kafa: Kafa; goz: GozEk; govde: Govde; bagli: GovdePay; secim: Secim; isin: Isin; giysi: GiysiEk; /** her loose hair follows the head and the air */ swing?(dt: number, M: M3, T: ArrayLike<number>, jet: Jet | null): void }
+interface Yuz { /** derinin yaşı */ yasla(yas: number): void; kafa: Kafa; goz: GozEk; govde: Govde; bagli: GovdePay; secim: Secim; isin: Isin; giysi: GiysiEk; /** her loose hair follows the head and the air */ /** test pictures: loose hair hangs still at once */ hairAtRest?(): void; swing?(dt: number, M: M3, T: ArrayLike<number>, jet: Jet | null): void }
 /** İmleç halkası: [yarıçap, kalınlık (CSS pikseli), parlaklık, dolgu]. */
 const HALKA = { ustunde: [13, 1.5, 0.5, 0], bas: [8, 1.8, 0.8, 0.12], tut: [5.5, 2, 0.95, 0.35], /** alet eldeyken nişan: suda düşeceği, fönde üflediği yer; basınca sıkışır. Fener yanarken çok soluk: ışığın kendisi gösterir */ nisan: [11, 1.5, 0.6, 0], nisanBas: [7, 1.9, 0.95, 0.16], isik: [11, 1.3, 0.13, 0], isikBas: [8, 1.5, 0.3, 0] } as const;
 /** Atışın dalgası: sn, ilk ve son yarıçap (CSS pikseli). */ const DALGA = { sn: 0.28, r: [7, 27] } as const;
@@ -156,7 +157,7 @@ class Sahne {
   kare(dt: number, ciz = true): void {
     if (this.sayi++ % 120 === 0) this.kaynaklar.forEach(hizla);
     const { kol, c, g, y, el } = this, f = this.fizik; if (!this.perdede) this.t += dt; this.sonSurukle += dt; if (this.agiz && this.agizGir < 1) this.agiz.belir((this.agizGir = Math.min(1, this.agizGir + dt / 1.5))); if (!this.agizBekle && this.agizPay < 1) this.agizPay = Math.min(1, this.agizPay + dt / 0.4); if (this.bekleyenSur) { kol.surukle(...this.bekleyenSur, dt, this.tusla); this.bekleyenSur = null; }
-    kol.engel((o, d) => this.vur(o, d)); const ya = this.yas, yer0 = this.yasYeri(), y0 = yer0?.(), yurudu = !!ya?.adim(dt); if (yurudu && y0) kol.tasi(ekle([0, 0, 0], ekle(yer0!(), y0, -1), kol.yakin)); if (!yurudu && this.tenEski) { this.tenEski = false; this.c.tenYenile(); } if (ya?.kopru()) this.c.z.kopruTaze = true; let kam = kol.kare(dt, this.en / this.boy), b = kol.bakan(); const t = this.t, ana = this.perdede === 1 ? 1 : lamba(t, ACILIS.ana), dolgu = this.perdede === 1 ? 1 : lamba(t, ACILIS.dolgu), A = this.alet; A?.once(dt, this.aletGoren(b));
+    kol.engel((o, d) => this.vur(o, d)); const ya = this.yas, yer0 = this.yasYeri(), y0 = yer0?.(), yurudu = !!ya?.adim(dt); if (yurudu && y0) kol.tasi(ekle([0, 0, 0], ekle(yer0!(), y0, -1), kol.yakin)); if (!yurudu && this.tenEski) { this.tenEski = false; this.c.tenYenile(); } if (ya?.kopru()) this.c.z.kopruTaze = true; let kam = kol.kare(dt, this.en / this.boy), b = kol.bakan(); if (kol.fixedView) { const { goz, tan } = kol.fixedView, u = goz[2]; kam = { goz, hedef: [goz[0], goz[1], 0], yukseklik: 2 * tan * u, odak: u - 0.09, diyafram: 1e-6 }; } const t = this.t, ana = this.perdede === 1 ? 1 : lamba(t, ACILIS.ana), dolgu = this.perdede === 1 ? 1 : lamba(t, ACILIS.dolgu), A = this.alet; A?.once(dt, this.aletGoren(b));
     // Netlik ve imleç: işaretçinin altı.
     const p = this.isaret, alt = p && this.altinda(p.x, p.y), yuzde = !!alt && tutulur(alt.bolge); kol.netle((alt ?? (kol.durum().uzak < 1.2 ? this.altinda(0, 0) : null))?.yer ?? null); /* boşta: uzaktayken yakın göz, yakındayken ekranın ortası */ if (yuzde !== this.ustunde) { this.ustunde = yuzde; yolla({ t: 'ustunde', yuz: yuzde }); }
     // Davranış: baş uzayında (dinlenme duruşu). İşaretçi, yüzle kamera arasında havada bir noktadır.
@@ -167,7 +168,7 @@ class Sahne {
     if (ya && !this.elle) { if (ya.yas !== this.yasGor) { this.yasGor = ya.yas; this.yasDur = 0; } else if (!this.yasTut && this.yasDur < 0.3 && (this.yasDur += dt) >= 0.3 && Math.abs(ya.yas - this.yasKars) > 1.5) this.karsila(ya.yas, true); } // kaydırıcı bırakılıp yüz oturunca yeniden
     if (this.tani && t > this.tani) { this.tani = 0; if (!el.dolu && !this.yasTut) this.karsila(ya?.yas ?? 58, true); }
     const h = this.hal = (this.perdede && this.bekleyen?.hal) || this.davranis.adim(dt, { isaret, kamera: bakilan, gorunen: uz, dokun: this.olaylar, olay: this.olay, ...A?.huya() }); this.olay = null; this.olaylar = []; if (h.ses.length) yolla({ t: 'ses', ses: h.ses }); /* çocukta hangisinin duyulacağını ses.ts seçer */
-    this.Mo = this.M; this.To = this.T; const dR = this.dR = donus(...h.bas), yer = this.yer = h.basYer.map((v) => v / 1000) as V3; this.M = carp(M0, dR); this.T = uygula(M0, ekle(ekle(PIVOT, uygula(dR, PIVOT), -1), yer)); if (this.tutNokta && kol.kayiyor) { kam = kol.oturt(ekle(uygula(this.M, this.tutNokta), this.T)); b = kol.bakan(); } if (!this.yaklasti && kol.yakin > 0.9) { this.yaklasti = true; yolla({ t: 'yakinda' }); } if (!this.gezildi && kol.gezdi > 0.12) { this.gezildi = true; yolla({ t: 'gezdi' }); } const gy = this.gy = govdeYer(M0, dR, PIVOT, yer, h.c.huy.govde); if (!ciz) return; if (y.govde.durus) g.d.queue.writeBuffer(y.govde.durus, 0, durusSayi(gy.M, gy.T));
+    if (kol.fixedView) { h.bas = [0, 0, 0]; h.basYer = [0, 0, 0]; } this.Mo = this.M; this.To = this.T; const dR = this.dR = donus(...h.bas), yer = this.yer = h.basYer.map((v) => v / 1000) as V3; this.M = carp(M0, dR); this.T = uygula(M0, ekle(ekle(PIVOT, uygula(dR, PIVOT), -1), yer)); if (this.tutNokta && kol.kayiyor) { kam = kol.oturt(ekle(uygula(this.M, this.tutNokta), this.T)); b = kol.bakan(); } if (!this.yaklasti && kol.yakin > 0.9) { this.yaklasti = true; yolla({ t: 'yakinda' }); } if (!this.gezildi && kol.gezdi > 0.12) { this.gezildi = true; yolla({ t: 'gezdi' }); } const gy = this.gy = govdeYer(M0, dR, PIVOT, yer, h.c.huy.govde); if (!ciz) return; if (y.govde.durus) g.d.queue.writeBuffer(y.govde.durus, 0, durusSayi(gy.M, gy.T));
     { // Deri: fizik → kapak → boyun. Kendi gönderimi: tişört ve çizici bu karenin derisini okur.
       const e = g.d.createCommandEncoder(), saat = (ad: string, is: () => void) => { const s = SAAT.ara(e, ad); is(); s(); }; y.goz.bakistan(h.goz, A?.gozIslak);
       if (f) { // kaslar açılışta 0,6 sn'de devreye girer
@@ -178,7 +179,7 @@ class Sahne {
       saat('govde', () => y.govde.is(e, y.goz.konumT, gy.R, PIVOT, gy.yer, h.nefes)); g.d.queue.submit([e.finish()]);
     }
     A?.ciz({ dt, t, fps: this.elle ? 1 / dt : 1000 / (this.tempo.n * this.tempo.T), yas: ya?.yas ?? 58, hal: h, bas: this.basHareketi(dt), konum: y.goz.konumT, fizik: f, vur: (o, d) => this.vur(o, d)?.yer ?? null });
-    y.giysi.duruma({ nefes: kis(0.6 * h.nefes.v), ...(A ? { esiyor: A.esiyor, dt } : {}) }); c.poz(this.M, this.T, ya?.gozKay); y.swing?.(dt, this.M, this.T, (this.alet?.parca('hava') as { jet?: Jet | null } | undefined)?.jet ?? null); c.z.bicim(); const secti = this.sec(alt, yuzde, dt, b); c.z.kare(SAHNE({ kamera: kam, poz: POZ, pozlama: POZLAMA, isik: A ? A.isikla(siperle(isiklar(kam, ana, dolgu, 1), this.M, this.T)) : siperle(isiklar(kam, ana, dolgu, 1), this.M, this.T), fon: (0.35 + 0.65 * ana) * (A ? A.fon : 1) })); A?.topla();
+    y.giysi.duruma({ nefes: kis(0.6 * h.nefes.v), ...(A ? { esiyor: A.esiyor, dt } : {}) }); c.poz(this.M, this.T, ya?.gozKay); y.swing?.(dt, this.M, this.T, (this.alet?.parca('hava') as { jet?: Jet | null } | undefined)?.jet ?? null); c.z.bicim(); const secti = this.sec(alt, yuzde, dt, b); c.z.kare(SAHNE({ kamera: kam, poz: POZ, pozlama: POZLAMA, isik: A ? A.isikla(siperle(isiklar(kam, ana, dolgu, 1), this.M, this.T)) : siperle(isiklar(kam, ana, dolgu, 1), this.M, this.T), fon: (0.35 + 0.65 * ana) * (A ? A.fon : 1), ...ELLE })); A?.topla();
     if (t < Math.max(ACILIS.yuz[1], BURUN_SON) && this.perde.silVar && !this.perdede) this.perde.siluet(gorus(b), gy.M.map((r, i) => [...r, gy.T[i]]), gy.R, PIVOT, gy.yer, h.nefes, b.goz, ((ev: V3): readonly number[] => (this.bekleyen ? this.bekleyen.lamba.kare(dt, ev) : ev))(isiklar(kam, 0, 0, 1)[2].m) /* yolda kaldıysa sıçramasın */, this.gozler && this.bekleyen ? parilti(h, gy, b, this.gozler, 1) : undefined, (2 * b.tan) / this.boy); // karışırken ikisi aynı duruşta
     secti(); if (!this.perdede) this.perde.goster(c.z.k.sonuc as GPUTexture, 1 - acil(t, ACILIS.yuz), this.perde.silVar ? burunSinir(t, ana) : 0, this.halkasiz ? undefined : { b, h: this.halkaDurum });
     if (this.nefesli) yolla({ t: 'nefes', v: h.nefes.akis / 0.9 }); if (t > ACILDI && !this.duyurdu) { this.duyurdu = true; this.perde.siluetBirak(); yolla({ t: 'isik' }); this.isikta?.(); }
@@ -303,7 +304,7 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
   const jewels = await jewelry(g, TEMEL, kafa);
   const gecis: Ek[] = [giysiEk, kil.golge, Object.assign(gozEk, { ad: 'goz' }), G.ek.kilOnu, jewels.solid, jewels.depth, Object.assign(kil, { ad: 'kil' })]; const parcalar = { deri: deri.bag, kilT: kil.kil.deri.tau, kilK: kil.kil.deri.kok, gecis }; if (birden) c.takil(parcalar, agac, POZ, M0); else await c.kur(parcalar, agac, POZ, M0); Object.assign(kumasK, c.z.k, { durus: durusG, konum: govde.govde }); G.ek.bagla(kumasK); c.konum(govde.bas); c.z.bagla({ gerinimH: gozEk.gerinimH }); const secim = await Secim.kur(g, G.kafa.ucgen); an('borular');
   await silHazir;
-  const s = new Sahne(g, perde, c, { kafa: G.kafa, goz: gozEk, govde, bagli, secim, isin: new Isin(agac, G.kafa, M0), giysi: G.ek, yasla: (y) => { govde.cocukluk = agirlik(y)[0]; c.z.yasla(y); deri.yasla(y, m.elle || y === ilkYas); kil.kil.yasla(y); jewels.age(y); }, swing: (dt, M, T, jet) => kil.kil.swing(dt, M, T, jet) }, m.elle, m.elle ? undefined : bek.davranis); s.oran = m.oran; s.halkasiz = !!m.kayit; s.kaynaklar = [c.z.k, G.ek.ic, kumasK]; s.ilkGoruntu = hafifIlk; if (kip.hafif) s.kademe.hafifKip(); s.enCok = kip.enCok(m.en, m.boy, m.oran); s.boyut(...boyutlar);
+  const s = new Sahne(g, perde, c, { kafa: G.kafa, goz: gozEk, govde, bagli, secim, isin: new Isin(agac, G.kafa, M0), giysi: G.ek, yasla: (y) => { govde.cocukluk = agirlik(y)[0]; c.z.yasla(y); deri.yasla(y, m.elle || y === ilkYas); kil.kil.yasla(y); jewels.age(y); }, swing: (dt, M, T, jet) => kil.kil.swing(dt, M, T, jet), hairAtRest: () => kil.kil.sway?.settle() }, m.elle, m.elle ? undefined : bek.davranis); s.oran = m.oran; s.halkasiz = !!m.kayit; s.kaynaklar = [c.z.k, G.ek.ic, kumasK]; s.ilkGoruntu = hafifIlk; if (kip.hafif) s.kademe.hafifKip(); s.enCok = kip.enCok(m.en, m.boy, m.oran); s.boyut(...boyutlar);
   // Buradan sonrası olmazsa yüz yine yaşar, yalnız dokunulmaz.
   const agizTak = agizKurP.then((a) => { gecis.splice(1, 0, Object.assign(a, { ad: 'agiz' })); a.sirala(c.z); a.goster(0, 1); /* gölge ışığın bütün görünümlerinden: dörtte biriyle kıpırdayan yüzde dişler kumlanıyor */ if (!m.elle && sahne === s) { a.belir(0); s.agizGir = 0; } /* yüz görünmeden yetişirse perde arkasında */ s.agiz = a; s.yas?.tak(s.y.giysi, a); return a.ic; }).catch((e) => console.error('ağız içi açılmadı', e)).then(() => s.agizKilit(false)); if (!m.elle) s.agizKilit(true); // dokunma ağzın içini beklemez: o gelene dek dudak tutulmaz, çene açılmaz
   const fizikTak = fizikKurP.then((f) => s.fizikTak(f)).catch((e) => console.error('dokunma açılmadı', e));
@@ -357,6 +358,7 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
   await alanYaz();
 }
 
+const ELLE: Partial<import('../cizici/cizici.ts').Sahne> = {};
 async function resim(s: Sahne, type: string): Promise<Blob> { const t = s.perde.kopya ?? s.c.z.k.sonuc as GPUTexture, ters = t.format.startsWith('bgra'), v = new Uint8ClampedArray(await s.g.dokuOku(t, 4)); for (let i = 3; i < v.length; i += 4) { v[i] = 255; if (ters) { const q = v[i - 3]; v[i - 3] = v[i - 1]; v[i - 1] = q; } } const c = new OffscreenCanvas(t.width, t.height); c.getContext('2d')!.putImageData(new ImageData(v, t.width, t.height), 0, 0); return c.convertToBlob({ type, quality: 0.95 }); }
 /** Araç kolu. */
 const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
@@ -411,6 +413,10 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
   uzunlar: (s) => s.uzunlar, saniyeler: (s) => s.saniyeler.map((q) => ({ kart: +[...q.kart].sort((a, b) => a - b)[q.kart.length >> 1].toFixed(1), kademe: q.kademe, kare: q.kare })),
   olcum(s, acik: boolean) { const o = s.olcum, v = { ara: o.ara, kare: o.kare, kart: o.kart, islemci: o.islemci, uzun: o.uzun }; o.uzun = []; o.ara = []; o.kare = []; o.kart = []; o.islemci = []; o.acik = acik; return v; },
   async saat(s, n: number, /** her karede yaş: [ilk, adım] */ yas?: [number, number]) { SAAT.ac(s.g); for (let i = 0; i < n; i++) { if (yas) s.yas?.git(yas[0] + i * yas[1], false); s.kare(1 / 60); await s.g.bitti(0); } const o = await SAAT.oku(); const m = SAAT.n || n; return { ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v / m])), ...Object.fromEntries(Object.entries(SAAT.alt ?? {}).map(([k, v]) => [`alt ${k}`, v])) }; },
+  /** Test only: overrides for the next frames, e.g. { goster: 4 } shows the surface directions (Sahne in cizici.ts). */ sahneEk(_s, o: Partial<import('../cizici/cizici.ts').Sahne>) { for (const k of Object.keys(ELLE)) delete (ELLE as Record<string, unknown>)[k]; Object.assign(ELLE, o); },
+  /** Test only: the camera of a photograph. `R`: head to camera (rows: right, up, towards the camera), `goz`: the camera, m, `tan`: half height over distance. */ photoView(s, R: number[][], goz: V3, tan: number) { R.forEach((r, i) => r.forEach((v, j) => { (M0 as number[][])[i][j] = v; })); s.kol.fixedView = { goz, tan }; s.y.hairAtRest?.(); },
+  /** Test only: the strength of every muscle right now, left and right, and the jaw. */ muscles: (s) => ({ kas: [...(s.hal?.c.kas ?? [])], huy: s.hal?.c.huy ?? null, etki: s.fizik ? [...((s.fizik.denetim as unknown as { kas?: ArrayLike<number> }).kas ? Array.from((s.fizik.denetim as unknown as { kas: ArrayLike<number> }).kas) : [])] : [] }),
+  /** Test only: the skin as drawn, every corner, m, in the space of the head. */ yuzey: async (s) => new Float32Array(await s.g.oku(s.y.goz.konumT)),
   resim: (s) => resim(s, 'image/png'), jpeg: async (s) => (await resim(s, 'image/jpeg')).arrayBuffer(),
   async ham(s) { const t = s.c.z.k.sonuc as GPUTexture; return { en: t.width, boy: t.height, v: new Uint8Array(await s.g.dokuOku(t, 4)) }; },
 };

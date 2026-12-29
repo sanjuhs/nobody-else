@@ -1,7 +1,42 @@
 # Third-party notices
 
-Nobody else is built on Nobody by Ediz Ege Mercan (https://github.com/EddizEge/nobody, MIT, see LICENSE). It has no runtime dependencies and ships no other third-party files. A few small functions in the source are taken from, or closely follow,
+Nobody else is built on Nobody by Ediz Ege Mercan (https://github.com/EddizEge/nobody, MIT, see LICENSE). It has no runtime dependencies. The shape and the movements of her face were derived from GNM and, before that, from ICT-FaceKit, and a few small functions in the source are taken from, or closely follow,
 published code whose licence asks for its notice to be kept. They are listed here with those notices.
+
+## GNM Head, by Google
+
+`src/person/face.ts` holds a head that was solved inside the identity shapes of GNM Head and then changed: resized, moved onto the cage of this engine, and sculpted.
+`src/person/expressions.ts` holds its named muscle shapes, carried over to the same cage and rescaled. No file of GNM is included.
+Source: https://github.com/google/GNM
+Licence: Apache License, Version 2.0. The full text is in [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt).
+
+## ICT-FaceKit, by the USC Institute for Creative Technologies
+
+The first version of `src/person/face.ts` was fitted from the mean face and identity shapes of ICT-FaceKit. That head was then moved onto the one from GNM, so fine shapes
+around the lids, lips and ears still go back to it. No file of ICT-FaceKit is included.
+Source: https://github.com/ICT-VGL/ICT-FaceKit
+
+    MIT License
+
+    Copyright (c) 2020 USC Institute for Creative Technologies
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
 
 ## Linearly transformed cosines, by Eric Heitz, Jonathan Dupuy, Stephen Hill and David Neubelt
 

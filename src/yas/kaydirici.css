@@ -30,3 +30,6 @@
 /* İpucu kaydırıcının üstünde durur. */
 #ui:has(#yas) #ipucu { bottom: calc(env(safe-area-inset-bottom) + 80px); }
 @media (prefers-reduced-motion: reduce) { #yas.tut .topuz i, #yas .yol { transform: none; transition: none; } #yas .dolan, #yas .topuz b, #yas .topuz i { transition-duration: 1ms !important; } }
+
+/* HER: one age. The line still shows how far she has loaded; once she is there it goes away and cannot be reached by mouse, finger or keyboard. */
+.one-age #yas:not(.yukle), .one-age #yas.acik { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 300ms ease, visibility 0s 300ms; }

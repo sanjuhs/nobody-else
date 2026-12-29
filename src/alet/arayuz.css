@@ -99,3 +99,15 @@
   #alet.hemen .isi { transition: none; }
 }
 @media (prefers-reduced-motion: reduce) { .al.kurulur[aria-pressed="true"]::after { animation: none; opacity: .45; } .al:active svg, .oda span, .oda:is(:hover, :active) span, .termo i, #alet .tut .topuz i, .al::after, .al span { transform: none; } .alet-ipucu { transform: translate(-50%, 0); } }
+
+/* HER: she stands in front of a light wall, so the controls are drawn dark once the lamps are on. With the flashlight in hand the room is dark and they turn pale again. */
+.lit:not(.torch) .kose { color: #17181a; }
+@media (min-width: 700px) {
+  .tepsi, .isi, .kose { transition: opacity 220ms ease, color 500ms ease; }
+  .lit:not(.torch) :is(.tepsi, .isi) { color: #17181a; }
+  .lit:not(.torch) .al svg { opacity: .62; } .lit:not(.torch) .al[aria-pressed="true"] svg { opacity: 1; } .lit:not(.torch) .al.bekler svg { opacity: .25; }
+  .lit:not(.torch) .isi:not(.tut):not(:hover) { opacity: .68; }
+  .lit:not(.torch) :is(.al span, .uc em) { text-shadow: 0 0 8px rgb(255 255 255 / .5); }
+  .lit:not(.torch) #isi .yol { background: rgb(23 24 26 / .5); } .lit:not(.torch) #isi .cent { background: rgb(23 24 26 / .6); } .lit:not(.torch) #isi .uzun { background: rgb(23 24 26 / .85); }
+  .lit:not(.torch) :is(.al, .oda):focus-visible { box-shadow: inset 0 0 0 1.5px #17181a; } .lit:not(.torch) .kose:focus-visible { outline-color: #17181a; }
+}

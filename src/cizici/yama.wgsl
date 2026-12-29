@@ -5,7 +5,7 @@ struct YamaAy { s: vec4u, e: vec4f }
 @bag var<uniform> yamaA: YamaAy;
 @bag var<storage, read_write> koseY: array<Kose>;
 @bag var<storage, read> ucgen: array<u32>;
-@bag var<storage, read> yamaK: array<vec4u>; // kaba üçgen; b1 | b2; sütun | mm; eğrilik payı | kapak
+@bag var<storage, read> yamaK: array<vec4u>; // kaba üçgen; b1 | b2; sütun | mm; eğrilik payı | kapak | mm behind the wet edge
 @bag var<storage, read> yamaV: array<vec4u>; // kaba köşe; sütun | mm; kapak
 @bag var<storage, read> yamaD: array<vec2u>; // yay düğümleri: kaba üçgen; b1 | b2
 @bag var<storage, read_write> yamaY: array<f32>; // kapak × sütun × basamak: kenardan yay; ardından kapak × sütun: ortadan kenar boyunca yay (mm)
@@ -54,5 +54,5 @@ fn yer3(m: u32, cs_: vec2f, p: vec3f) -> vec3f { if (m > 3u) { return koseYeri(m
     // Normal ikinci dereceden: üçgenin ortasında da yüzey gibi döner, kenarda kırılmaz.
     let n0 = A.n + B.n; let n1 = B.n + C.n; let n2 = C.n + A.n; let N110 = normalize(n0 - 2.0 * dot(ab, n0) / max(dot(ab, ab), 1e-14) * ab); let N011 = normalize(n1 - 2.0 * dot(bc, n1) / max(dot(bc, bc), 1e-14) * bc); let N101 = normalize(n2 - 2.0 * dot(ca, n2) / max(dot(ca, ca), 1e-14) * ca); n = mix(n, u * u * A.n + v * v * B.n + w * w * C.n + 2.0 * (u * v * N110 + v * w * N011 + u * w * N101), e);
   }
-  let y = yer3(k.w >> 16u, unpack2x16float(k.z), p); koseY[yamaA.s.x + i] = Kose(p, kapanmaK(k.w >> 16u, unpack2x16float(k.z).x, y.z), normalize(n + vec3f(0.0, 0.0, 1e-20)), y.x, u * A.tu + v * B.tu + w * C.tu, y.y, u * A.tv + v * B.tv + w * C.tv, y.z);
+  p.z -= 0.0022 * smoothstep(0.0, 1.1, f32(k.w >> 19u) / 512.0); /* the inside of the lid stays behind the eyeball */ let lid = (k.w >> 16u) & 7u; let y = yer3(lid, unpack2x16float(k.z), p); koseY[yamaA.s.x + i] = Kose(p, kapanmaK(lid, unpack2x16float(k.z).x, y.z), normalize(n + vec3f(0.0, 0.0, 1e-20)), y.x, u * A.tu + v * B.tu + w * C.tu, y.y, u * A.tv + v * B.tv + w * C.tv, y.z);
 }

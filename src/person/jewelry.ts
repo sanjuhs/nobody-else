@@ -1,5 +1,5 @@
 /**
- * HER THINGS: two gold hoops and two butterfly clips. Like everything else here they are not models from a file but a few curves:
+ * HER THINGS: two gold hoops, two butterfly clips and a hair tie. Like everything else here they are not models from a file but a few curves:
  * the hoop is a circle swept along a circle, a wing is an outline in polar coordinates, and its veins and dots are drawn by the shader.
  * Millimetres, in the head's own space (+x her left, +y up, +z towards you); the clips ride on the head, the hoops hang from the ear lobes.
  */
@@ -7,7 +7,7 @@ import { Cizim, type Kaynaklar } from '../cizici/boru.ts';
 import type { Ek } from '../cizici/cizici.ts';
 import type { Gpu } from '../ortak/gpu.ts';
 import { BOLGELER, type Kafa } from '../sozlesme/kafa.ts';
-import JEWEL from './jewelry.wgsl?raw'; import { HEADSCALE as SCALE } from './headscale.ts';
+import { BUNCH, TIE } from './hair/groom.ts'; import JEWEL from './jewelry.wgsl?raw'; import { HEADSCALE as SCALE } from './headscale.ts';
 
 const CODE = `\n${SCALE}\n${JEWEL}`, SHAPE = CODE.slice(0, CODE.indexOf('fn jewelLit(')).replace('@bag var atlas: texture_depth_2d;', '');
 
@@ -17,10 +17,10 @@ const cross = (a: P3, b: P3): P3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[
 const unit = (a: P3): P3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
 export const JEWELRY = {
-  /** ring: middle of the tube to the centre; tube: its radius; turn: degrees away from facing you */ hoop: { ring: 6.4, tube: 1.45, turn: 38 },
-  /** where each clip sits, the way it faces, how it is turned, wingspan */ clips: [{ at: [39, 128, 47] as P3, faces: [0.3, 0.42, 0.86] as P3, roll: -34, span: 31 }, { at: [67, 88, 44] as P3, faces: [0.66, 0.2, 0.72] as P3, roll: -10, span: 20 }],
+  /** ring: middle of the tube to the centre; tube: its radius; turn: degrees away from facing you */ hoop: { ring: 5.9, tube: 2.25, turn: 44 },
+  /** where each clip sits, the way it faces, how it is turned, wingspan */ clips: [{ at: [48.5, 151, -29] as P3, faces: [0.46, 0.46, 0.76] as P3, roll: -40, span: 32 }, { at: [87, 102.5, -24.5] as P3, faces: [0.66, 0.24, 0.71] as P3, roll: -24, span: 24 }],
 };
-/** What a point is made of; jewelry.wgsl knows the same numbers. */ const GOLD = 0, FOREWING = 1, HINDWING = 2, BODY = 3;
+/** What a point is made of; jewelry.wgsl knows the same numbers. */ const GOLD = 0, FOREWING = 1, HINDWING = 2, BODY = 3, CLOTH = 8;
 /** Outlines, wingspan 1: angle in degrees from straight out to the side, distance from the body. */
 const FORE = [[-16, 0.24], [-4, 0.36], [6, 0.4], [18, 0.43], [30, 0.5], [40, 0.56], [48, 0.575], [56, 0.53], [64, 0.41], [72, 0.23], [79, 0.05]], HIND = [[-86, 0.12], [-78, 0.3], [-68, 0.41], [-56, 0.455], [-44, 0.445], [-30, 0.43], [-16, 0.4], [0, 0.36], [12, 0.26], [22, 0.12]];
 const along = (T: number[][], x: number): number => { let i = 0; while (i < T.length - 2 && T[i + 1][0] < x) i++; const t = (x - T[i][0]) / (T[i + 1][0] - T[i][0]), s = t * t * (3 - 2 * t); return T[i][1] + (0.5 * t + 0.5 * s) * (T[i + 1][1] - T[i][1]); };
@@ -42,6 +42,9 @@ export function jewelryMesh(kafa: Pick<Kafa, 'konum' | 'bolge'>): { corners: Flo
     const c = add(hole, [0, -H.ring, 0]), out1: P3 = [side * Math.cos(turn), 0, Math.sin(turn)], axis = cross(out1, [0, 1, 0]);
     sheet(56, 14, (u, v) => { const a = 2 * Math.PI * u, b = -2 * Math.PI * v * side, r = add([0, Math.cos(a), 0], out1, Math.sin(a)), t = H.tube * (1 + 0.12 * Math.cos(a + Math.PI)); return add(add(c, r, H.ring + t * Math.cos(b)), axis, t * Math.sin(b)); }, GOLD, s + 1);
   });
+  // --- the hair tie: a band of cloth around the bundle, gathered in small pleats
+  { const up = unit([0.10, 0.92, -0.38]), e1 = unit(cross(up, [0, 0, 1])), e2 = cross(up, e1), at0 = add(TIE, up, 1.5);
+    sheet(150, 12, (u, v) => { const a = 2 * Math.PI * u, b = -2 * Math.PI * v, pleat = 1 + 0.10 * Math.sin(23 * a + 1.5 * Math.sin(3 * a)) + 0.05 * Math.sin(41 * a), r: P3 = add([e1[0] * Math.cos(a), e1[1] * Math.cos(a), e1[2] * Math.cos(a)], e2, Math.sin(a)); return add(add(at0, r, BUNCH + 0.9 + 1.9 * pleat * Math.cos(b)), up, 3.6 * pleat * Math.sin(b) + 0.5 * Math.sin(2 * a)); }, CLOTH, 0); }
   // --- butterflies
   for (const C of JEWELRY.clips) {
     const n = unit(C.faces), q = (C.roll * Math.PI) / 180, x0 = unit(cross([0, 1, 0], n)), y0 = cross(n, x0), X = add([x0[0] * Math.cos(q), x0[1] * Math.cos(q), x0[2] * Math.cos(q)], y0, Math.sin(q)), Y = cross(n, X), W = C.span, put3 = (x: number, y: number, z: number): P3 => add(add(add(C.at, X, W * x), Y, W * y), n, W * z);
@@ -49,7 +52,7 @@ export function jewelryMesh(kafa: Pick<Kafa, 'konum' | 'bolge'>): { corners: Flo
       const lo = T[0][0], hi = T[T.length - 1][0];
       sheet(22, 40, (u, v) => { const w = side > 0 ? v : 1 - v, d = lo + w * (hi - lo), a = (d * Math.PI) / 180, edge = 1 - 0.035 * Math.abs(Math.sin(Math.PI * w * 6)), r = u * along(T, d) * edge, x = r * Math.cos(a); return put3(side * (bx + x), by + r * Math.sin(a), up + lift * x - 0.42 * x * x + 0.012 * Math.sin(9 * w + 2) * u * u); }, mat + (side > 0 ? 0 : 4), 0);
     }
-    sheet(18, 10, (u, v) => { const y = -0.2 + 0.46 * u, bead = 0.78 + 0.22 * Math.abs(Math.sin(Math.PI * u * 5)), r = 0.036 * Math.sqrt(Math.max(1 - (2 * u - 1) ** 4, 0)) * bead, a = -2 * Math.PI * v; return put3(r * Math.cos(a), y, 0.03 + r * Math.sin(a)); }, BODY, 0);
+    sheet(18, 10, (u, v) => { const y = -0.2 + 0.46 * u, bead = 0.78 + 0.22 * Math.abs(Math.sin(Math.PI * u * 5)), r = 0.027 * Math.sqrt(Math.max(1 - (2 * u - 1) ** 4, 0)) * bead, a = -2 * Math.PI * v; return put3(r * Math.cos(a), y, 0.03 + r * Math.sin(a)); }, BODY, 0);
     for (const side of [1, -1]) sheet(14, 6, (u, v) => { const a = -2 * Math.PI * v, r = 0.0075 + 0.012 * Math.max(0, 1 - Math.abs(u - 0.95) / 0.06), bend = side * (0.012 + 0.15 * u * u); return put3(bend + r * Math.cos(a), 0.24 + 0.2 * u, 0.04 + 0.05 * u + r * Math.sin(a)); }, BODY, 0);
   }
   return { corners: new Float32Array(out), anchors };

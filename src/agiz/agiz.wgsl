@@ -74,7 +74,7 @@ fn disi(v: Ara, N: vec3f, fp: f32) -> Yuzey {
   if (on || ust) { F0 *= 0.32; } /* geniş film zayıf; dişin asıl parıltısı `disPar`: küçük, keskin */
   // Diş arası: mine incedir, ışık yandan girip dentinden turuncu döner; kara çizgi değil.
   let ince = exp(-v.f.w / 0.55) * (1.0 - smoothstep(0.0, 0.3, ic)) * smoothstep(0.35, 1.6, h); A = mix(A, A * vec3f(1.04, 0.80, 0.50), (0.70 - 0.45 * gGul) * ince); let ort = mix(mix(v.e.w, max(v.e.w, 0.82), ince), max(v.e.w, 0.94), gGul * smoothstep(0.35, 0.75, abs(xn)));
-  A *= mix(vec3f(1.0), vec3f(0.81, 0.812, 0.865), agY.b.y); /* 24: gülen dişin aydınlık yarısı L* 78, b* 17,8 idi; hedef 70 ve 14,5 */
+  A *= mix(vec3f(1.0), vec3f(0.85, 0.905, 1.13), agY.b.y); /* 24: gülen dişin aydınlık yarısı L* 78, b* 17,8 idi; hedef 70 ve 14,5 */
   // Tükürük filmi: dişin kendi parıltı payı; bazı diş ıslak ve keskin, bazısı yarı kuru.
   let islak = h3(vec3i(i32(no), 83, 9)); al *= mix(1.0, 0.55, islak); F0 *= mix(0.75, 1.25, islak);
   return Yuzey(A, n, al, F0, ort, 0.55, A * vec3f(1.0, 0.94, 0.86) * (0.24 * bant + 0.16 * smoothstep(0.004, 0.012, agV.Z.w) * select(0.4, 1.0, ust) * say * smoothstep(0.05, 0.45, ic) * (1.0 - smoothstep(0.75, 1.0, ic))) /* ışık minenin içinden kesici kenara iner, ince kenar aydınlık */ + A * vec3f(1.0, 0.62, 0.30) * (0.20 * ince));

@@ -11,7 +11,7 @@
  * İKİ doku: ana geçiş WebGPU'nun söz verdiği 16'ya sığsın (öteki parçalar 14 bağlıyor).
  * Bütün uzunluklar gerçek mm: UV'nin yerel gerilmesi P katman 4 ile düzeltilir (gözenek her yerde yuvarlak ve doğru boyda).
  */
-import { HER } from '../person/person.ts';
+import { HER } from '../person/person.ts'; import { HER_WGSL } from '../person/skin.ts';
 import { agirlik as yasPay } from '../yas/yas.ts';
 import type { Bag, Gpu } from '../ortak/gpu.ts';
 import type { Kisi } from '../sozlesme/kisi.ts';
@@ -59,7 +59,7 @@ import uretHam from './uret.wgsl?raw';
 
 /** Açılışta pişen haritaların kısa metni (`kisa`). */ const PISIR_KISA = true;
 /** Çizimin metninde `gur` kısa (dört köşe döngüde: ~200 yerde satır içine açılıyor); kümesi 0 olanda (tek başına sınama) özgün. */ const cizOrtak = ortak.replace(/fn gur\([\s\S]*?\n\}\r?\n/, () => gurKisa);
-export const deriKod = (kume = 1): string => (kume ? cizOrtak : ortak) + YAS_WGSL + CEVRE_YER + kbHam + yuz90Ham + yanakagHam + izHam + sakakHam + gozagHam + cocukHam + kulakizHam + disyanakHam + cocuktenHam + kulakonuHam + gencHam + yasliHam + isikHam + deriHam.replaceAll('@group(KUME)', `@group(${kume})`);
+export const deriKod = (kume = 1): string => (kume ? cizOrtak : ortak) + HER_WGSL + YAS_WGSL + CEVRE_YER + kbHam + yuz90Ham + yanakagHam + izHam + sakakHam + gozagHam + cocukHam + kulakizHam + disyanakHam + cocuktenHam + kulakonuHam + gencHam + yasliHam + isikHam + deriHam.replaceAll('@group(KUME)', `@group(${kume})`);
 export const ORTAK = ortak;
 export { yuzKur };
 /** En son kurulan deri. */ let son: DeriVeri | null = null;

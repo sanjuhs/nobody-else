@@ -1,5 +1,6 @@
 /** Stüdyo: üç ışık kutusu, fon, kamera. Metre; +z kameraya, +x izleyicinin sağı. */
 import { isikRengi, type V3 } from './renk.ts';
+import { HER } from '../person/person.ts';
 export const top = (a: V3, b: V3, t = 1): V3 => [a[0] + t * b[0], a[1] + t * b[1], a[2] + t * b[2]], ic = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], kat = (a: V3, t: number): V3 => [a[0] * t, a[1] * t, a[2] * t];
 export const capraz = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], birim = (a: V3): V3 => kat(a, 1 / Math.hypot(...a));
 
@@ -23,7 +24,7 @@ export interface Oran { ana: number; dolgu: number; kenar: number; /** ana ış�
  * 24.12, beşinci tur: kenar 1,8 m enle 84°–150°'ye yayılıyordu; 115°'den öndeki parçası kaşın önünden geçip burnun gölge yanında gri parıltı, şakakta boya gibi beyaz şerit bırakıyordu. On parça ayrı ayrı çizilip dört açının 7 bin noktasında ve on yedi kutuda (saç dahil: arkaya gidince ışık telin içinden öne sızıyor, 149°'de saç bembeyaz) çözüldü: ışık iki ayrı kaynak istiyor (L* RMS 5,7 → 4,7).
  * 24.12 06:40: kenar lambası uzun şerit kutusu (0,3 × 1,4 m). Hedefteki gümüş şeridin (alın köşesi → kaz ayağı → çene) yüzey yönünden tersine hesaplandı: ayna lambayı 100–148° yanda, −19…+42° yükseklikte istiyor; 138°/36°'deki küçük lamba saçın altına parlıyordu. Burna ve yanağın önüne düşmesin diye siper (golge.wgsl): HEDEF'ten 52 mm öne kadar ışık. 24.12 08:05: 30°'de elmacığın zemini 5,8 L* açıktı (kenar lambasının dağınık payı): lamba kamerayla daha çok döner. Kamera sola gidince siper açılır (−60°'de burun sırtı ışıksız kalıyordu).
  */
-export const HEYKEL: Oran = { ana: 1, dolgu: 0.13, kenar: 0.14, yan: -44, yukari: 43, don: 0.8, dolguBoy: [3.6, 2.4], kenarYer: [129, 27, 0.3, 1.4], siper: 0.052, siperAc: 0.0008, kenarDon: 0.825, kenarSol: 0.35, kenarGeri: 20 };
+export const HEYKEL: Oran = { ...HER.light, don: 0.8, dolguBoy: [3.6, 2.4], kenarYer: [129, 27, 0.3, 1.4], siper: 0.052, siperAc: 0.0008, kenarDon: 0.825, kenarSol: 0.35, kenarGeri: 20 };
 /**
  * Stüdyo fotoğraf makinesiyle durur, adam sandalyede döner, başını eğer: kamera yana ya da yukarı gidince lambalar da bu payla (yana, yukarı) gider.
  * Yana dokuz kil resminden (0,67 / 0,83 / 0,85); yukarı `aAlt` ve `aUst` fotoğraflarından (L* RMS: alttan 8,9 → 6,6, üstten 6,1 → 6,1). Kenarın yana payı 24.12'de dar lambayla yeniden ölçüldü: 0,85 / 0,6 / 0,4 / 0,2'den dört açıda da en iyisi 0,6. Kenar lambası sabit kalınca alttan bakışta yanağı griye boyuyordu.

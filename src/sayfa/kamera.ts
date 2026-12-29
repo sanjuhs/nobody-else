@@ -32,7 +32,9 @@ export class KameraKolu {
   /** 1: sürükleme yüzü kaydırır, 0: çevirir. */ get yakin(): number { return this.kilavuz ? 1 - yum(YAKINDA[0], YAKINDA[1], 2 * this.tan0 * this.uzak) : 0; }
   /** Kayan tutuş sürüyor (el ya da süzülme). */ get kayiyor(): boolean { return !!this.tut && !this.tut.tus; }
 
+  /** Test only: stands exactly where a photograph was taken from. */ fixedView: { goz: V3; tan: number } | null = null;
   bakan(): Bakan {
+    if (this.fixedView) return { ...this.fixedView, ileri: [0, 0, -1], sag: [1, 0, 0], ust: [0, 1, 0], oran: this.oran };
     const y = (this.yan.x + this.ek[0].x) * RAD, e = (this.dik.x + this.ek[1].x) * RAD, ileri: V3 = [-Math.sin(y) * Math.cos(e), -Math.sin(e), -Math.cos(y) * Math.cos(e)], sag: V3 = [Math.cos(y), 0, -Math.sin(y)], ust: V3 = [-Math.sin(y) * Math.sin(e), Math.cos(e), -Math.cos(y) * Math.sin(e)];
     return { goz: ekle(this.hedef, ileri, -this.ara), ileri, sag, ust, tan: this.tan, oran: this.oran };
   }

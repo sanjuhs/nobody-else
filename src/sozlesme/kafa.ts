@@ -21,5 +21,7 @@ export interface Kafa {
   /** Adlı nokta → köşe. iki yanda `_L` / `_R` (adamın solu / sağı). */ nokta: Record<string, number>;
   /** Sıralı köşe dizileri: kapak_ust_on_L, kapak_ust_arka_L, kapak_alt_on_L, kapak_alt_arka_L (…_R), dudak_ust_sinir, dudak_alt_sinir, dudak_ust_ic, dudak_alt_ic, kas_L, kas_R, sac_siniri. */ egri: Record<string, Uint32Array>;
   goz: Record<'L' | 'R', { merkez: V3; yaricap: number }>;
+  /** HER: her face in her twenties, for what has to be laid out on it directly (lashes). */ young?: { konum: Float32Array; goz: Record<'L' | 'R', { merkez: V3 }> };
+  /** HER: scanned movement of each muscle, mm, by the corners of `fizik` (`person/movement.ts`). */ ifade?: Float32Array;
 }
 /** Dışa aktarılan baş klasörü: konum.npy, ucgen.npy, uv.npy, renk.npy (isteğe bağlı), goz.json {sol, sag}, nokta.json {ad: [x, y, z]}. */

@@ -1,5 +1,5 @@
 // EMNİYET bekçisi: etin ve çizim derisinin sonlu olmayan ya da yerinden kaçmış köşeleri (`kur.ts` saglik; 0,2 sn'de bir).
-struct Durum { y: vec4f, bagU: vec4f, kalan: array<vec4f, 6> }
+struct Durum { y: vec4f, bagU: vec4f, kalan: array<vec4f, 8> }
 @group(0) @binding(0) var<storage, read> U: array<vec4f>;
 @group(0) @binding(1) var<storage, read> Ut: array<vec4f>;
 @group(0) @binding(2) var<storage, read> S: array<Durum>;

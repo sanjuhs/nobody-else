@@ -17,11 +17,11 @@ export interface Kumas {
   /** Hav: mm² başına tel, boy mm, çap µm */ hav: { sik: number; boy: number; cap: number; /** boyanmamış açık lif payı */ ak: number }; /** boncuk / cm² */ boncuk: number;
   /** çift iğne dikiş: yaka dikişinden uzaklıklar (mm); boşsa yok */ igne: number[]; iplik: V3;
 }
-/** TEK TİŞÖRT, her yaşta (24.12: kaydırırken rengi ve yakası değişmesin): siyah, az giyilmiş, yakası dar ve düz bir halka. */
+/** TEK TİŞÖRT, her yaşta (24.12: kaydırırken rengi ve yakası değişmesin): rengi person.ts içinde, az giyilmiş, yakası dar ve düz bir halka. */
 export const TISORT: Kumas = {
-  ad: 'tisort', tohum: 1967, yaka: { yari: 95, on: 100, arka: 24, bant: 18, boy: [0.86, 0.86, 0.86, 0.86], kalin: 1.5, sert: 1.2, duz: 4 }, kalin: 0.6, sert: 0.07, kay: [3, 3, -2], don: 1, burus: 2, omuzEgim: 14, esne: [0.05, 0.02, 0.03],
+  ad: 'tisort', tohum: 1967, yaka: { yari: 95, on: 101, arka: 26, bant: 14.5, boy: [0.92, 0.92, 0.92, 0.92], kalin: 1.5, sert: 1.2, duz: 4 }, kalin: 0.6, sert: 0.07, kay: [3, 3, -2], don: 1, burus: 0.8, omuzEgim: 23, esne: [0.05, 0.02, 0.03],
   govde: { en: 0.8, boy: 0.6, ip: 0.145, ribana: 0, kat: 1, tuylu: 0.6 }, ribana: { en: 0.72, boy: 0.6, ip: 0.137, ribana: 1, kat: 1, tuylu: 0.6 },
-  renk: HER.shirt, solma: 1.25, kiris: 0.7, benek: 0.08, kircil: 0.6, kat: 1, hav: { sik: 0.8, boy: 0.7, cap: 13, ak: 0.004 }, boncuk: 0.05, igne: [3, 7.8], iplik: HER.shirt,
+  renk: HER.shirt, solma: 1.15, kiris: 0.35, benek: 0.06, kircil: 0.35, kat: 0.35, hav: { sik: 0.8, boy: 0.7, cap: 13, ak: 0.004 }, boncuk: 0.05, igne: [3, 7.8], iplik: HER.shirt,
 };
 export const KAZAK: Kumas = {
   ad: 'kazak', tohum: 4411, yaka: { yari: 88, on: 88, arka: 20, bant: 15, boy: [0.89, 0.885, 0.88, 0.86], kalin: 2.4, sert: 0.35 }, kalin: 1.1, sert: 0.05, kay: [3, 0, -2], don: 1, burus: 4, omuzEgim: 16, esne: [0.045, 0.02, 0.03],

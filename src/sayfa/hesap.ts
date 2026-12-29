@@ -11,9 +11,9 @@ import { deriIsi, type DeriIs } from '../doku/hazir.ts';
 import { haritaIsi, type GozHarita, type HaritaIs } from '../goz/harita.ts';
 import { type Yama, yamaKur } from '../goz/yama.ts';
 import { type Kurulum, fizikHazirla } from '../fizik/kur.ts';
-import { dik, type Dikilmis, type DikKafa } from '../giysi/dik.ts';
+import { dik, type Dikilmis, type DikKafa, yakaYatir } from '../giysi/dik.ts'; import { bedenKur, bedenUcgen } from '../giysi/beden.ts'; import { BEDEN } from '../yas/yas.ts';
 import { kalipKur, TISORT } from '../giysi/kalip.ts'; import { uzamaKay } from '../giysi/yuzey.ts';
-import { kafaKur } from '../kafes/kafa.ts';
+import { kafaKur, yasGozler, yasKonum } from '../kafes/kafa.ts';
 import type { KilYari } from '../kil/hazir.ts';
 import { normaller, type Teller } from '../kil/kok.ts';
 import type { Kafa } from '../sozlesme/kafa.ts';
@@ -56,13 +56,13 @@ const TABLO: { [A in IsAdi]: (v: Isler[A][0]) => Isler[A][1] } = {
     /* Göz küreleri (kapkara: perde.ts maskesi): kapak aralığı açık kalınca başın içinden öbür kulağın ardı görünüyordu. */ [goz.L, goz.R].forEach(({ merkez: m }, g) => { for (let i = 0; i <= KAT; i++) for (let j = 0; j < DIL; j++) { const a = (Math.PI * i) / KAT, b = (2 * Math.PI * j) / DIL, v = 3 * (n + g * nk + i * DIL + j), e = [Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)]; e.forEach((x, k) => { N[v + k] = x; K[v + k] = m[k] + 0.0115 * x; }); if (i < KAT) { const p = n + g * nk + i * DIL, q = (j + 1) % DIL; U.push(p + j, p + q, p + DIL + j, p + q, p + DIL + q, p + DIL + j); } } });
     const T = new Uint32Array(ucgen.length + U.length); T.set(ucgen); T.set(U, ucgen.length); return { konum: K, normal: N, sac: S, ucgen: T };
   },
-  kafa(kisi) { const { konum, uv, ucgen, asil, bolge, maske, kalinlik, cene, vekil, fizik, nokta, egri, goz } = kafaKur(kisi); /* kopya: `kafaKur` sonucunu saklar; saklı dizilerin tamponu iletiyle giderse aynı işçide sonra gelen `yas` işi boş dizi bulur ("yaş açılmadı … detached", 9 açılışın 2'sinde) */ return structuredClone({ kafa: { konum, uv, ucgen, asil, bolge, maske, kalinlik, cene, vekil, fizik, nokta, egri, goz }, normal: normaller(konum, ucgen, asil) }) as Isler['kafa'][1]; },
+  kafa(kisi) { const { konum, uv, ucgen, asil, bolge, maske, kalinlik, cene, vekil, fizik, nokta, egri, goz, ifade } = kafaKur(kisi), [gl, gr] = yasGozler(24), young = { konum: yasKonum(24), goz: { L: { merkez: gl }, R: { merkez: gr } } }; /* kopya: `kafaKur` sonucunu saklar; saklı dizilerin tamponu iletiyle giderse aynı işçide sonra gelen `yas` işi boş dizi bulur ("yaş açılmadı … detached", 9 açılışın 2'sinde) */ return structuredClone({ kafa: { konum, uv, ucgen, asil, bolge, maske, kalinlik, cene, vekil, fizik, nokta, egri, goz, ifade, young }, normal: normaller(konum, ucgen, asil) }) as Isler['kafa'][1]; },
   goz: (v) => haritaIsi(v),
   kil: (v) => kilIs(v),
   deri: (v) => deriIsi(v),
   dikis: ({ kafa, boylar }) => dikisHaritalari(kafa, boylar),
   ten: ({ kafa, kisi, kumasKose, gozKose }) => tenKur(kafa, kisi, kumasKose, gozKose),
-  dik: (kafa) => { const d = dik(TISORT, kafa); return { ...d, uzama: uzamaKay(kalipKur(TISORT), d.P) }; },
+  dik: (kafa) => { const d = dik(TISORT, kafa), her = { ...kafa, konum: yasKonum(24) }; yakaYatir(d.P, bedenKur(her.konum, bedenUcgen(her)), BEDEN.olcek[1], BEDEN.kay[1].map((x) => 1e3 * x), 1.7); return { ...d, uzama: uzamaKay(kalipKur(TISORT), d.P) }; },
   agiz({ kisi, kafa }) { const { yay: _, ...a } = agizKur(kisi); return { agiz: a, on: agizOnden(kafa) }; }, // `yay` işlev taşır, iletiyle geçmez; çizime gerekmiyor
   genc: (v) => gencIs(v),
   kapak: ({ kafa, yan }) => kurguTek(kafa as Kafa, yan),

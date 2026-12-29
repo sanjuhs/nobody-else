@@ -5,7 +5,7 @@ import type { Kisi } from '../sozlesme/kisi.ts';
 import { type KilHazir, kilHazirla } from './hazir.ts';
 import { KAPSAMA_WGSL } from './kapsama.ts';
 import { KELIME, type Teller } from './kok.ts';
-import { Sway, type Jet } from '../person/hair/sway.ts'; import kod from './kil.wgsl?raw'; import STRAND from '../person/hair/strand.wgsl?raw'; import LONGHAIR from '../person/hair/long.wgsl?raw'; import { HEADSCALE as SCALE } from '../person/headscale.ts';
+import { Sway, type Jet } from '../person/hair/sway.ts'; import kod from './kil.wgsl?raw'; import STRAND from '../person/hair/strand.wgsl?raw'; import LONGHAIR from '../person/hair/long.wgsl?raw'; import LASH from '../person/lash.wgsl?raw'; import { HEADSCALE as SCALE } from '../person/headscale.ts';
 import { yakinPay } from './yakin.ts';
 import { onDeri } from './tutam.ts'; import { ardina, deriPay, gencSac, sigdir, PARCA_SON, yasAgirlik, YAS58, YASDERI_WGSL, yasMaske, yasMaskeHazirla, YAS_WGSL } from './yas.ts';
 
@@ -22,7 +22,7 @@ export interface KilOrtam { sh: V3[]; deri: V3 }
 export interface KilSecenek { /** `fn gor(isik: u32, p: vec3f, N: vec3f, w: vec3f) -> f32` + varsa @group(1) bağlamaları: başın gölgesi. */ gor?: { wgsl: string; kaynak?: () => Record<number, Bag> }; /** Deri derinliği ters izdüşüm derinliğidir (uzak 0) ve doku depth32float: yakın düzlem, m. Yoksa kameradan doğrusal uzaklık (r32float). derinlikCikis: yakın düzlem verildiyse r32uint (derinliğin bitleri), yoksa r32float. */ yakin?: number }
 const AYVA_SON = 24000, /** katmanda piksel başına sözcük */ KAT = 6; // kil.wgsl ile aynı
 /** Yüzün kenarındaki ayva tüyünün (58'in tablosu) o yaştaki kalınlık payı. Gençlerin kendi ince tüyü ayrıca çizilir (yas.ts GENCAYVA): ikisi üst üste binince 8 yaşta yanağın kulağa dönen kenarında ak-mavi tırtıklı bir şerit oluyordu. 58'de tam 1. */
-const siluetTuyu = (y: number): number => { const A = [[8, 0], [24, 0.45], [YAS58, 1], [90, 0.7]], i = y < 24 ? 0 : y < YAS58 ? 1 : 2, [[a, p], [b, q]] = [A[i], A[i + 1]]; return p + (q - p) * Math.min(1, Math.max(0, (y - a) / (b - a))); };
+const siluetTuyu = (y: number): number => { const A = [[8, 0], [24, 0.12], [YAS58, 1], [90, 0.7]], i = y < 24 ? 0 : y < YAS58 ? 1 : 2, [[a, p], [b, q]] = [A[i], A[i + 1]]; return p + (q - p) * Math.min(1, Math.max(0, (y - a) / (b - a))); };
 const GOR = 'fn gor(l: u32, p: vec3f, N: vec3f, w: vec3f) -> f32 { return smoothstep(-0.2, 0.25, dot(N, w)); } fn hairLight(l: u32, p: vec3f, w: vec3f, loss: vec4f, seed: u32) -> vec4f { return vec4f(1.0); }';
 const DERIZ = (yakin?: number): string => (yakin ? `@group(0) @binding(12) var deriZ: texture_depth_2d;
 @group(0) @binding(22) var cikisZ: texture_storage_2d<r32uint, write>; // sayının bitleri: çizicinin üçgen dokusu kullanılır (ek.ts)
@@ -34,7 +34,7 @@ fn zYaz(p: vec2i, z: f32) { textureStore(cikisZ, p, vec4f(z, 0.0, 0.0, 0.0)); }
 fn deriz(p: vec2i) -> f32 { return textureLoad(deriZ, p, 0).x; }
 fn derinCik(z: f32, zd: f32, p: vec2i) -> f32 { return z; }`);
 /** Bütün gölgelendirici metni; uzak karoların `birlestir`i yakın eşinden türetilir. */
-export const KIL_KOD = (yakin?: number): string => { const y = kod.slice(kod.indexOf('@compute @workgroup_size(8, 8) fn birlestirY')); return `${KAPSAMA_WGSL}\n${kod}\n${y.replace('fn birlestirY', 'fn birlestir').replace(/\bY_/g, 'U_').replace(/\bYAKIN\b/g, 'false')}\n${DERIZ(yakin)}\n${SCALE}\n${STRAND}\n${LONGHAIR}`; };
+export const KIL_KOD = (yakin?: number): string => { const y = kod.slice(kod.indexOf('@compute @workgroup_size(8, 8) fn birlestirY')); return `${KAPSAMA_WGSL}\n${kod}\n${LASH}\n${y.replace('fn birlestirY', 'fn birlestir').replace(/\bY_/g, 'U_').replace(/\bYAKIN\b/g, 'false')}\n${DERIZ(yakin)}\n${SCALE}\n${STRAND}\n${LONGHAIR}`; };
 const cepheE = (a: number, b: number, d: number): number => { const x = a / d, y = b / d, p = Math.hypot(1, x), q = Math.hypot(1, y); return 2 * ((x / p) * Math.atan(y / p) + (y / q) * Math.atan(x / q)); }, uz = (a: V3): number => Math.hypot(...a);
 
 export class Kil {

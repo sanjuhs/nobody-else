@@ -4,6 +4,7 @@
  *   Cizici.kur(g, kafa, kisi, { ekler: { gecis: [ek], kilT: ek.kil.deri.tau, kilK: ek.kil.deri.kok } });
  * Kamera ve ışıklar kartta `Sahne` tamponundan alınır; başın gölgesi ışık görünümü atlasından.
  */
+import LASH from '../person/lash.wgsl?raw';
 import type { Bag, Gpu } from '../ortak/gpu.ts';
 import type { Kafa } from '../sozlesme/kafa.ts';
 import type { Kisi } from '../sozlesme/kisi.ts';
@@ -58,7 +59,7 @@ fn hairLight(l: u32, p: vec3f, w: vec3f, loss: vec4f, seed: u32) -> vec4f {
 
 /** KİRPİK GÖLGESİ: üst ve alt kirpik, çizicinin ışık görünümü atlasına ince şerit olarak yazılır; deri çizildikten sonra, gözden önce ('opak' sırasının başı). Deri kirpik gölgesini zaten `yaz` izinden alır: iki kez sayılmaz.
  * Bütün görünümler tek çizimde: örnek = görünüm × kirpik. Kirpik (0,07 mm) atlas gözünden (~0,5 mm) incedir: göz merkezini kapsadığı kadar düşer, 16 kayan görünümün ortalaması doğru payı verir. */
-/** Kirpiğin yönü gölgede de aynı işlevden. */ const KIRPIKYON = [/fn rast\(.*/, /fn kirpikYon\([\s\S]*?\n\}/].map((r) => r.exec(KILW)![0]).join('\n');
+/** Kirpiğin yönü gölgede de aynı işlevden. */ const KIRPIKYON = [/fn rast\(.*/, /fn kirpikYon\([\s\S]*?\n\}/].map((r) => r.exec(KILW)![0]).join('\n') + '\n' + LASH;
 const ATLAS = (yapi: string) => /* wgsl */ `
 ${yapi}
 struct Kose { p: vec3f, _a: f32, n: vec3f, _b: f32, tu: vec3f, _c: f32, tv: vec3f, _d: f32 }

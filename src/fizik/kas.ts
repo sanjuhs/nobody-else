@@ -5,6 +5,7 @@
  */
 import { BOLGELER, type Kafa } from '../sozlesme/kafa.ts';
 import { yum, type YuzAg } from './ag.ts';
+import { SCANNED, herMove } from '../person/movement.ts';
 
 export interface KasTanim { ad: string; eb: string; yol: number[][]; /** kapalı halka: her yan kendi yarısı */ halka?: boolean; /** mm */ sigma: number; /** Pa, lif sertliği (kasılı kas lif boyunca 110 kPa) */ k: number; /** ilk c (en büyük kısalma) */ c: number; /** izlenen nokta ve hedef yol, mm (sol yan; dışa +x) */ iz: string; hedef: [number, number, number]; /** Yapışma çekişi (sol yan; sağ ayna): [x, y, z, yarıçap, dx, dy, dz mm, yay N/m, yalnız dudak +1 üst / −1 alt]. Lif gerilmesi tek başına köşeyi 8 mm götürüyor; gerçek yol (12–16) derinin tutunduğu yere konan bu yaylarla bulunur, aradaki et fiziğindir. */ cek?: number[][] }
 const TEMEL: KasTanim[] = [
@@ -65,7 +66,7 @@ const YAYIK: Record<string, (x: number, y: number, z: number, ust: number) => [n
   agiz_dis: (x, y, z, ust) => { const w = agizYeri(x, y, z), a = Math.max(0, 1 - (x / 27) ** 2), alt = Math.max(-11, Math.min(3, 3 + 1.9 * (y + 54.5))); return [-0.42 * x, (ust * (4 * yum(-51, -47, y) - 1.5 * Math.max(0, Math.min(1, (-51 - y) / 3.5))) + (1 - ust) * alt) * a - 0.12 * (y + 55) * (1 - a), 13 - 5 * (x / 27) ** 2, 22 * w]; },
   dudak_huni: (x, y, z, ust) => { const w = agizYeri(x, y, z), a = Math.max(0, 1 - (x / 27) ** 2); return [-0.23 * x, (ust * 2.8 - (1 - ust) * 3.2) * a, 6.5 - 2 * (x / 27) ** 2, 20 * w]; },
 };
-for (const K of KASLAR) { K.cek = CEK[K.ad]; if (K.k) K.c *= K.ad === 'goz_kapak' ? 0.5 : 0.75; } // yolun çoğu artık çekişte; lif yalnız eti toplar (tam c'de dörtyüzlü eziliyordu)
+for (const K of KASLAR) { K.cek = CEK[K.ad]; if (SCANNED.includes(K.ad)) { if (K.k) K.k = 1; K.c = 0; } /* HER: the scanned movement does all of it, the fibres stay slack */ if (K.k) K.c *= K.ad === 'goz_kapak' ? 0.5 : 0.75; } // yolun çoğu artık çekişte; lif yalnız eti toplar (tam c'de dörtyüzlü eziliyordu)
 /** Kas no = 2 × tanım + yan (0 sol, 1 sağ). */
 export const kasNo = (ad: string, yan: 0 | 1): number => { const i = KASLAR.findIndex((k) => k.ad === ad); if (i < 0) throw new Error(`kas yok: ${ad}`); return 2 * i + yan; };
 
@@ -88,13 +89,14 @@ export function kasKur(ag: YuzAg, kafa: Kafa): void {
 }
 /** Yapışma çekişleri: düğüm başına [dx, dy, dz (m), k (N/m)], iki yan birlikte. */
 /** `o`, `i0`, `i1`: yalnız o düğümler, verilen diziye (canlı yüz dururken parça parça). */
-export function cekKur(ag: YuzAg, K: KasTanim, o = new Float32Array(4 * ag.n), i0 = 0, i1 = ag.n): Float32Array {
+export function cekKur(ag: YuzAg, K: KasTanim, o = new Float32Array(4 * ag.n), i0 = 0, i1 = ag.n, kafa?: Kafa): Float32Array {
+  const her = kafa?.ifade ? SCANNED.indexOf(K.ad) : -1; if (kafa?.ifade && her >= 0) { const N = kafa.ifade.length / SCANNED.length; for (let i = i0; i < i1; i++) { const b = ag.bolge[ag.kok[i]]; if (ag.deriNo[i] >= 0 && b !== KULAK) herMove(kafa.ifade, her * N + 3 * ag.kok[i], KAPAK.includes(b) ? 0.4 : 1, o, 4 * i); } return o; }
   const { XR: X, cene } = ag, T = new Float64Array(3); for (let i = i0; i < i1; i++) { let k = 0; T.fill(0); const x = X[3 * i], y = X[3 * i + 1], z = X[3 * i + 2], b = ag.bolge[ag.kok[i]]; if (b === KULAK) continue;
     for (const [cx, cy, cz, r, dx, dy, dz, kk, ud = 0] of K.cek ?? []) { const pay = ud ? yum(0.5, 0.95, ud < 0 ? cene[i] : 1 - cene[i]) : 1; if (pay <= 0) continue; /* köşede iki dudak ortak: çekiş oraya sönerek varır */ for (const s of [1, -1]) { const q = 1 - ((x - s * cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) / (r * r); if (q <= 0) continue; const w = kk * pay * q * q; k += w; T[0] += w * s * dx; T[1] += w * dy; T[2] += w * dz; } }
     const yy = YAYIK[K.ad]; if (yy) { const [dx, dy, dz, w] = yy(Math.abs(x), y, z, 1 - yum(0.08, 0.92, cene[i])); if (w > 0) { k += w; T[0] += w * Math.sign(x) * dx; T[1] += w * dy; T[2] += w * dz; } }
     if (k > 0) o.set([T[0] / k / 1000, T[1] / k / 1000, T[2] / k / 1000, k], 4 * i); } return o;
 }
-const KULAK = BOLGELER.indexOf('kulak');
+const KULAK = BOLGELER.indexOf('kulak'), /** the lids have their own drive (`goz`) */ KAPAK = [BOLGELER.indexOf('kapak'), BOLGELER.indexOf('kapakici')];
 /** Çene açılınca dudak kenarı yatık elips çizer (hedef: Gemini `agizAc`, 24.12): köşe içeri az, çenenin üçte biri kadar iner; üst dudak düz durur, alt dudak çeneyle gider; yanak çeneden geri kalır, içeri çöker. `ag` düğümleri için [d (m), k]; `R`: ceneMat. */
 export function agizCek(ag: YuzAg, R: ArrayLike<number>, der: number): Float32Array {
   const { n, XR: X, cene } = ag, o = new Float32Array(4 * n), git = (x: number, y: number, z: number, w: number): number[] => [0, 1, 2].map((a) => { const p = [x, y, z]; return w * (R[4 * a] * x + R[4 * a + 1] * y + R[4 * a + 2] * z + 1000 * R[4 * a + 3] - p[a]); }), al = git(0, -58, 100, 1), ko = git(27, -55, 88, AGIZ.kose), t = der / 25, f = Math.min(1, t * 1.6);

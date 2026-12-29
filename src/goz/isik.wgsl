@@ -14,7 +14,7 @@ fn kiSaten(x: f32, y: f32, by: f32, fp: f32, t: u32) -> f32 { let k = 1.0 - smoo
 fn kt8(g: u32, x: f32, y: f32) -> vec3f { let p = clamp(vec2f((x + 8.0) / 3.0, (y - 0.2) / 0.5), vec2f(0.0), vec2f(5.999, 6.999)); let c = vec2u(p); let f = smoothstep(vec2f(0.0), vec2f(1.0), fract(p)); let i = 56u * g + 7u * c.y + c.x; let a = mix(k8Oku(i), k8Oku(i + 1u), f.x); return mix(a, mix(k8Oku(i + 7u), k8Oku(i + 8u), f.x), f.y); }
 fn k8Oku(i: u32) -> vec3f { let v = KT8[i]; return (vec3f(vec3u(v, v >> 10u, v >> 20u) & vec3u(1023u)) - 512.0) / 640.0; }
 fn kapakIsik(o: ptr<function, Deri>, fp: f32) {
-  let ac = 1.0 - smoothstep(0.12, 0.50, kpKap); let p = abs(kpPay) * ac; if (dA.agr.z > 0.996 || p < 0.004) { return; } let x = kpYer.x; let y = kpYer.y; let t = dA.tohum;
+  if (herPay() > 0.5) { return; } /* HER: these tables were solved from his portraits */ let ac = 1.0 - smoothstep(0.12, 0.50, kpKap); let p = abs(kpPay) * ac; if (dA.agr.z > 0.996 || p < 0.004) { return; } let x = kpYer.x; let y = kpYer.y; let t = dA.tohum;
   if (kpPay > 0.0) { let kat = select(4.2, kpKat, kpKat > 0.0); let uc = smoothstep(-12.5, -6.0, x) * smoothstep(12.5, 7.0, x);
     let yk = max(1.0 - dA.agr.z, 0.05); let d = y - (kat * dot(dA.agr, KEVY) + dot(dA.agr, KEVYM)) / yk - 0.15 * gur(vec2f(x / 3.1, 5.0), t ^ 801u).x; let s = max(dot(dA.agr, select(KEVSU, KEVSA, d < 0.0)) / yk, 0.1); let b = p * uc * exp(-0.5 * d * d / (s * s));
     (*o).parlak *= 1.0 - dot(dA.agr, KEVD) * p * (1.0 - b) * (1.0 - smoothstep(kat - 0.4, kat + 0.3, y)); if (kpSag) { (*o).egim.y -= KEVE * dA.agr.y * b; }

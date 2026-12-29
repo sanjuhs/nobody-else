@@ -12,7 +12,7 @@ import { gencTeller } from './yas.ts'; import { HER } from '../person/person.ts'
 import { SACAYAR } from './yon.ts';
 
 export const ISCI: { ac?: () => Worker } = {};
-type Agsiz = Pick<Kafa, 'konum' | 'uv' | 'ucgen' | 'asil' | 'bolge' | 'maske' | 'egri' | 'goz'>;
+type Agsiz = Pick<Kafa, 'konum' | 'uv' | 'ucgen' | 'asil' | 'bolge' | 'maske' | 'egri' | 'goz' | 'young'>;
 export interface KilIs { kafa: Agsiz; kisi: Kisi; yari: Yari; ayar: typeof SACAYAR; /** genç teller bu işte üretilmez: sayfa onları yüzden sonra ayrı işte ister (`Kil.gencTak`) */ gencsiz?: boolean }
 export interface KilYari { teller: Teller; ayva?: Uint32Array<ArrayBuffer>; harita: Uint8Array<ArrayBuffer>; ms: number }
 export interface KilHazir { teller: Teller; ayva: Uint32Array<ArrayBuffer>; tau: Uint8Array<ArrayBuffer>; kok: Uint8Array<ArrayBuffer>; /** Ana iş parçacığında geçen ve toplam süre. */ ms: { ana: number; toplam: number; yari: number[] } }
@@ -21,7 +21,7 @@ export function kilIsi({ kafa, kisi, yari, ayar, gencsiz }: KilIs): KilYari {
   return { teller, ...(yari === 'oteki' ? { ayva: ayvaTablo(k) } : {}), harita: yari === 'sac' ? h.tau : h.kok, ms: performance.now() - t0 };
 }
 export async function kilHazirla(k: Kafa, kisi: Kisi): Promise<KilHazir> {
-  const t0 = performance.now(); let ana = 0; const kafa: Agsiz = { konum: k.konum, uv: k.uv, ucgen: k.ucgen, asil: k.asil, bolge: k.bolge, maske: k.maske, egri: k.egri, goz: k.goz }, is = (yari: Yari): KilIs => ({ kafa, kisi, yari, ayar: SACAYAR });
+  const t0 = performance.now(); let ana = 0; const kafa: Agsiz = { konum: k.konum, uv: k.uv, ucgen: k.ucgen, asil: k.asil, bolge: k.bolge, maske: k.maske, egri: k.egri, goz: k.goz, young: k.young }, is = (yari: Yari): KilIs => ({ kafa, kisi, yari, ayar: SACAYAR });
   const kos = (yari: Yari): Promise<KilYari> => { const ac = ISCI.ac, t = performance.now(); if (!ac) { const s = kilIsi(is(yari)); ana += performance.now() - t; return Promise.resolve(s); }
     return new Promise((tamam, olmaz) => { const w = ac(); w.onmessage = (e) => { tamam(e.data as KilYari); w.terminate(); }; w.onerror = (e) => { olmaz(new Error(`kıl işçisi (${yari}): ${e.message}`)); w.terminate(); }; w.postMessage(is(yari)); ana += performance.now() - t; }); };
   const [a, b] = await Promise.all([kos('sac'), kos('oteki')]), t = performance.now(), teller = birlestir(a.teller, b.teller); ana += performance.now() - t; return { teller, ayva: b.ayva!, tau: a.harita, kok: b.harita, ms: { ana, toplam: performance.now() - t0, yari: [a.ms, b.ms] } };

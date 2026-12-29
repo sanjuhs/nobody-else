@@ -37,7 +37,7 @@ export const COCUK: Mizac = {
 };
 /** Yirmi dört: diri, rahat, gülmeye hazır. */
 export const GENC: Mizac = {
-  ad: 'genc', durus: { elmacik_buyuk: 0.1, alin_dis: 0.03, agiz_ic: 0.03 }, sabir: 0.85, sogu: 2.2, guler: 0.8, merak: 0.9, mimik: 1.05, hareket: 1.25, aralik: [8, 0.22], nefes: [1.5, 2, 0.45], nabiz: 66, yan: 0, oteki: 0.76, kizar: 1.1,
+  ad: 'genc', durus: { elmacik_buyuk: 0.03, alin_dis: 0.03, agiz_ic: 0.03 }, sabir: 0.85, sogu: 2.2, guler: 0.8, merak: 0.9, mimik: 1.05, hareket: 1.25, aralik: [8, 0.22], nefes: [1.5, 2, 0.45], nabiz: 66, yan: 0, oteki: 0.76, kizar: 1.1,
   isler: { yanakIsir: 0.7, burunKiristir: 0.5, burunCek: 0.4, tekKas: 1, ceneKaydir: 0.4, omuzDuzelt: 0.8, icCek: 0.6, hatirlaGul: 1.4, etrafaBak: 1, esnemeYut: 0.3, dudakBuz: 0.6, boyunGer: 0.6, yutkun: 2.6, gozKis: 0.5, kasKaldir: 1, mirildan: 0.2, gozDevir: 0.3, kasinti: 0.3, agizYogur: 0.3, ofla: 0.3, basEgip: 1, uyukla: 0.2 },
   karsilik: { yanakSisirUfle: 1.2, kizipGul: 1.6, silkin: 1, isirSaka: 0.8, homurdan: 0.3, kus: 0.4 },
 };

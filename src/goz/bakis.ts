@@ -19,7 +19,7 @@ export interface BakisCikti {
   /** Kapanma payı 0–1 (yalnız kırpma). */ kirpma: number; /** Göz bebeği yarıçapı (mm), iki göz aynı. */ rp: number; /** Kaşın bakışla gidişi, mm (eksi iner). */ kas: number; /** Kısma, yumuşatılmış. */ kisma: number;
   sicrama: boolean; /** İmleçten kısa bir an kaçtı: baş katılmaz. */ kacamakta: boolean; hedefte: 'fare' | 'kamera' | 'kacis';
 }
-/** Görme ekseni – ışık ekseni (kappa): ışık ekseni 5,5° dışa, 1,5° aşağı (hedef adamın 12 iris merkezinden; erişkinde 4–8°). */ export const KAPPA: [number, number] = [5.5, -1.5];
+/** Görme ekseni – ışık ekseni (kappa): ışık ekseni 5,5° dışa, 1,5° aşağı (hedef adamın 12 iris merkezinden; erişkinde 4–8°). HER: 3.2 and 0.2, from where her irises sit between her lids in the front picture. */ export const KAPPA: [number, number] = [3.2, 0.2];
 const YAS = 58, SINIR = 35, RAHAT = 18, DER = 180 / Math.PI, GOZ: Record<'L' | 'R', V3> = { L: [0.0322, 0.0167, 0.0750], R: [-0.0312, 0.0154, 0.0752] };
 
 /** Sıçrama süresi (sn), genlik derece: 30 + 2,4·A ms, en çok 80 (30–80 ms; 25 ms'den kısası 60 kare/sn'de tek karelik sıçrama görünür). */ export const sicramaSure = (A: number): number => Math.min(80, 30 + 2.4 * A) / 1000;
@@ -33,7 +33,7 @@ export function sicramaYol(u: number, A: number): number {
 /** Stüdyo ışığının göze gelen akısı: hedef portrede bebek çapı ~3,2 mm. */
 export const SAHNE_F = 6e4;
 /** Göz bebeği çapı, mm (Watson-Yellott 2012 biçimi, yaşla). F = cd/m² × derece². */
-export function gozBebegi(F: number, yas = YAS): number { const p = (F / 846) ** 0.41, D0 = 7.75 - 5.75 * (p / (p + 2)); return D0 + (yas - 28.58) * (0.02132 - 0.009562 * D0) + 0.0025 * Math.max(0, yas - 58) - 0.0068 * Math.min(40, Math.max(0, 58 - yas)); /* yakın hedef portrelerden ölçüldü (karanlık yuvarlağın alanı): çap 8'de 4,0, 24'te 3,9, 90'da 3,7 mm */ }
+export function gozBebegi(F: number, yas = YAS): number { const p = (F / 846) ** 0.41, D0 = 7.75 - 5.75 * (p / (p + 2)); return D0 + (yas - 28.58) * (0.02132 - 0.009562 * D0) + 0.0025 * Math.max(0, yas - 58) - 0.0068 * Math.min(40, Math.max(0, 58 - yas)) - 0.6 * Math.max(0, 1 - Math.abs(yas - 30) / 24) /* hers, measured on the portrait: 3.3 mm */; /* yakın hedef portrelerden ölçüldü (karanlık yuvarlağın alanı): çap 8'de 4,0, 24'te 3,9, 90'da 3,7 mm */ }
 /** Kırpmanın kapanma payı; t sn. 130 ms kapanır, beklemez (0,9 üstünde ~55 ms kalır), 190 ms’de onda dokuzu açılır (100–150 / 150–250 ms). `agir`: yaşlıda her şey bu kat uzar. */
 export const KIRPMA = { kapan: 0.134, bekle: 0.004, acil: 0.300 } as const;
 export function kirpmaYol(t: number, agir = 1): number { t /= agir; const { kapan, bekle, acil } = KIRPMA; if (t <= 0) return 0; if (t < kapan) { const u = t / kapan; return u * u * (1.95 - 0.95 * u); } if (t < kapan + bekle) return 1; const s = (t - kapan - bekle) / 0.064; return s * 0.064 >= acil * 1.6 ? 0 : (1 + 0.5 * s) * Math.exp(-s); } // sıfır hızla başlar: kapak "fırlamaz"; dipte sekerek döner (yumuşak dönüşte göz ~120 ms kapalı kalıyor, "ağır" okunuyordu)

@@ -6,7 +6,7 @@
  *   ikinci oynak karo (YAS_LX × YAS_LY) yaşın ışığı: ln ayna payı, ln sıyıran ışıkta ayna payı, ln pürüz katı, yağ (yasisik.ts; portrelerin parıltısından)
  * KİMLİK (ben, dudağın çizgileri) her yaşta kalır; 58'in lekesi, damarı, kılcalı RENK ile söner. 58'de dal hiç çalışmaz: görüntü bit bit aynı.
  */
-import { HER } from '../person/person.ts'; import { paintHer } from '../person/paint.ts';
+import { drawHer, paintHer } from '../person/paint.ts';
 import { ADLAR, type Ad } from './bolge.ts';
 import { BOYUN_EGRI } from './boyunharita.ts';
 import { dudakUstu, sakakYay } from './yasdoksan.ts';
@@ -70,10 +70,10 @@ export function* yasBoyaKur(n: number, bel: Float32Array, nG: Uint8Array, nB: nu
   // Lekeler (7 harf: u, v, yarıçap, ln melanin, ln kan): kenarı yumuşak, büyüğü biçimsiz; üst üste binen toplanır. Damar (7 harf: u, v, yön ve kıvrım, boy, güç): ince, kıvrık, iki dallı çizgi.
   const h = (t: string, i: number): number => KOD[t.charCodeAt(i)], h2 = (t: string, i: number): number => (h(t, i) * 64 + h(t, i + 1)) / 4095, kb = nB / (400 * YAS_BENEK[2]);
   for (const ad of ANAHTAR) {
-    const { leke, damar } = YAS_BOYA[ad], K = new Uint8Array(nB * nB * 4); new Uint32Array(K.buffer).fill(0x80808080); let is = 0; yield;
+    const { leke, damar } = YAS_BOYA[ad], K = new Uint8Array(nB * nB * 4); new Uint32Array(K.buffer).fill(0x80808080); let is = 0; yield; if (ad === 24) { yield* drawHer(K, nB, YAS_BENEK, olcu, n); benekYaz(1, K); yield; continue; }
     const ekle = (o: number, v: number): void => { const t = K[o] + 100 * v + 0.5; K[o] = t < 1 ? 1 : t > 255 ? 255 : t; };
     for (let i = 0; i + 6 < leke.length; i += 7) {
-      const x = h2(leke, i) * nB, y = h2(leke, i + 2) * nB, q = h(leke, i + 4) / 63, r = 0.35 + 6.65 * q * q, R = Math.max(1.1, 1.25 * r * kb), mel = tekSinir(((h(leke, i + 5) - 24) / 32) * (ad === 24 ? 0.8 : 1), TEK[ad]), kan = tekSinir(((h(leke, i + 6) - 24) / 32) * (ad === 24 ? 0.5 : 1), TEK[ad]), buyuk = Math.max(0, Math.min(1, (r - 0.9) / 1.6)), a = 6.283 * rast(i, 1), b = 6.283 * rast(i, 2), e = 0.1 + 0.14 * buyuk, ca = e * Math.cos(a), sa = e * Math.sin(a), cb = 0.7 * e * Math.cos(b), sb = 0.7 * e * Math.sin(b), s = Math.min(1, (1.25 * r * kb) / R) ** 2;
+      const x = h2(leke, i) * nB, y = h2(leke, i + 2) * nB, q = h(leke, i + 4) / 63, r = 0.35 + 6.65 * q * q, R = Math.max(1.1, 1.25 * r * kb), mel = tekSinir(((h(leke, i + 5) - 24) / 32), TEK[ad]), kan = tekSinir(((h(leke, i + 6) - 24) / 32), TEK[ad]), buyuk = Math.max(0, Math.min(1, (r - 0.9) / 1.6)), a = 6.283 * rast(i, 1), b = 6.283 * rast(i, 2), e = 0.1 + 0.14 * buyuk, ca = e * Math.cos(a), sa = e * Math.sin(a), cb = 0.7 * e * Math.cos(b), sb = 0.7 * e * Math.sin(b), s = Math.min(1, (1.25 * r * kb) / R) ** 2;
       if (x < 3 || y < 3 || x > nB - 3 || y > nB - 3) continue;
       // karedeki uzunluk → derideki uzunluk (√metrik, dPk(4)): UV gerilince leke uzamaz
       const oz = 4 * (Math.min(n - 1, Math.floor((YAS_BENEK[1] + (y / nB) * YAS_BENEK[3]) * n)) * n + Math.min(n - 1, Math.floor((YAS_BENEK[0] + (x / nB) * YAS_BENEK[2]) * n))), a1 = Math.max(0.35, (olcu[oz] / 255) * 3), a2 = (olcu[oz + 1] / 255) * 3 - 1.5, a3 = Math.max(0.35, (olcu[oz + 2] / 255) * 3), dt = Math.max(0.15, a1 * a3 - a2 * a2), Rx = 1.3 * R * Math.min(3, Math.hypot(a3, a2) / dt), Ry = 1.3 * R * Math.min(3, Math.hypot(a1, a2) / dt);
@@ -105,5 +105,5 @@ export function* yasBoyaKur(n: number, bel: Float32Array, nG: Uint8Array, nB: nu
 }
 /** Çocuğun dudağına ek (ln melanin, ln kan, oksijen): portreden çözülen renk 1–2 b* mora kaçıyordu, hedef mat gül. */ const DUDAK8 = [0.09, -0.03, 0.03];
 /** deri.wgsl'e: oynak karonun kutusu, boyu, aralığı; lekelerin kutusu; dudağın 58'e göre farkı (ln melanin, ln kan, oksijen; 8, 24, 58, 90). */
-export const YAS_WGSL = /* @__PURE__ */ (() => { const v = (a: readonly number[]): string => `vec${a.length}f(${a.map((x) => x.toFixed(4)).join(', ')})`, d = ([8, 24, 0, 90] as const).map((y) => (y ? YAS_BOYA[y].dudak.map((q, i) => q + (y === 8 ? DUDAK8[i] : y === 24 ? HER.lips[i] : 0)) : [0, 0, 0]));
+export const YAS_WGSL = /* @__PURE__ */ (() => { const v = (a: readonly number[]): string => `vec${a.length}f(${a.map((x) => x.toFixed(4)).join(', ')})`, d = ([8, 24, 0, 90] as const).map((y) => (y ? YAS_BOYA[y].dudak.map((q, i) => q + (y === 8 ? DUDAK8[i] : 0)) : [0, 0, 0]));
   return `const YAS_KUTU = ${v(YAS_KUTU)}; const YAS_BENEK = ${v(YAS_BENEK)}; const YAS_DUDAK = mat4x3f(${d.map(v).join(', ')}); const YAS_ISIK = mat4x4f(${ISIK.map(v).join(', ')}); const YAS_KIRIK = mat4x3f(${KIRIK.map(v).join(', ')}); const YAS_KULAK = ${v(KULAK_KIZIL)}; const YAS_GOLGE = ${v(GOLGE)}; const YAS_DOLGU = mat4x4f(${DOLGU.map(v).join(', ')}); const YAS_DOLGUR = ${v(DOLGU_RENK)}; const YAS_L = vec2f(${YAS_LX}.0, ${YAS_LY}.0); const YAS_LR0 = ${v(YAS_LR.map((x) => x[0]))}; const YAS_LR1 = ${v(YAS_LR.map((x) => x[1]))}; const YAS_G = vec2f(${YAS_GX}.0, ${YAS_GY}.0); const YAS_AR0 = ${v(YAS_AR.map((x) => x[0]))}; const YAS_AR1 = ${v(YAS_AR.map((x) => x[1]))};\n`; })();

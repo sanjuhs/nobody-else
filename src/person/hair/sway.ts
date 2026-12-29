@@ -1,5 +1,5 @@
 /**
- * THE HAIR MOVES. Tail and loose locks are 147 curves of forty points, and only those are simulated; almost 10,000 strands follow them on the graphics card.
+ * THE HAIR MOVES. The tail is 197 curves of forty points, and only those are simulated; 12,500 strands follow them on the graphics card.
  * Every point hangs from its place in the groom like a pendulum as long as the hair above it: near the tie it is quick and stiff, at the
  * tips it takes about a second to swing back. After each step the curve is pulled back to its own length, because hair does not stretch.
  * Costs about half a millisecond per frame on the processor.
@@ -21,6 +21,8 @@ export class Sway {
     for (let i = 0, s = 0; i < n; i++) { const o = 3 * i, r = this.rest; if (i % POINTS === 0) s = 0; else { this.len[i] = Math.hypot(r[o] - r[o - 3], r[o + 1] - r[o - 2], r[o + 2] - r[o - 1]); s += this.len[i]; }
       this.rate[i] = Math.min(48, 1.7 * Math.sqrt(9.81 / Math.max(s, 0.012))); this.near[i] = Math.hypot(r[o] - MIDDLE[0], r[o + 1] - MIDDLE[1], r[o + 2] - MIDDLE[2]); }
   }
+
+  /** From the next step on the hair hangs at rest again, wherever the head is. */ settle(): void { this.fresh = true; }
 
   /** `M`, `T`: where the head is, x → M x + T. Returns whether anything moved enough to be drawn again. */
   step(dt: number, M: Rows, T: ArrayLike<number>, jet: Jet | null): boolean {

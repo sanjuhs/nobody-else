@@ -40,7 +40,8 @@ fn kutuPay(q: vec2f) -> f32 { return select(0.65, 1.0, all(abs(q) < vec2f(0.55))
 @bag var renkTablo: texture_3d<f32>;
 fn deriRenk(mel: f32, kan: f32, oks: f32) -> vec3f {
   let t = vec3f(log(clamp(mel, 0.005, 0.15) / 0.005) / log(30.0), log(clamp(kan, 0.001, 0.15) / 0.001) / log(150.0), clamp((oks - 0.3) / 0.65, 0.0, 1.0));
-  return textureSampleLevel(renkTablo, orn, (t * vec3f(63.0, 63.0, 3.0) + 0.5) / vec3f(64.0, 64.0, 4.0), 0.0).rgb;
+  /* HER lips are redder than the table reaches: more blood than 0.15 goes on taking green and blue away */ let more = max(log(max(kan, 0.001) / 0.15), 0.0);
+  return textureSampleLevel(renkTablo, orn, (t * vec3f(63.0, 63.0, 3.0) + 0.5) / vec3f(64.0, 64.0, 4.0), 0.0).rgb * exp(-more * vec3f(0.08, 0.58, 0.60));
 }
 /** Burley uzaklığı d (mm), kana bağlı (kırmızı 0,36). */
 fn sacilmaD(kan: f32) -> vec3f { let k = clamp(kan, 0.004, 0.15) / 0.02; return vec3f(0.36, 0.128, 0.096) * pow(vec3f(k), vec3f(-0.13, -0.37, -0.27)); }
@@ -50,8 +51,8 @@ fn yansi(F0: f32, c: f32) -> f32 { let q = 1.0 - clamp(c, 0.0, 1.0); let q2 = q 
 fn ggx(nl: f32, nv: f32, nh: f32, a: f32) -> f32 { let a2 = a * a; let d = nh * nh * (a2 - 1.0) + 1.0; let g = 0.5 / (nl * sqrt(a2 + (1.0 - a2) * nv * nv) + nv * sqrt(a2 + (1.0 - a2) * nl * nl)); return a2 / (PI * d * d) * g * nl; }
 /** Fon perdesi: başın 1,5 m arkasında, makineye dik (stüdyo makineyle durur, adam döner). Koyu gri, sağ alta doğru açılan yumuşak degrade; sayılar on portrenin zemininden. Dönüş: ışınım. */
 fn fonu(o: vec3f, d: vec3f) -> vec3f { let h = vec3f(0.0, -0.01, 0.05); let t = (dot(h - o, S.ileri) + 1.5) / max(dot(d, S.ileri), 0.05); let q = o + t * d - h; let r = (vec2f(dot(q, S.sag), dot(q, S.ust)) - FON_M) / FON_S; return S.fon * FON_R * (FON_A + FON_B * exp(-dot(r, r))); }
-const FON_M = vec2f(0.44, -0.144); const FON_S = vec2f(0.74, 0.50); const FON_R = vec3f(0.974, 1.0, 1.091); const FON_A = 0.0164; const FON_B = 0.0309; // 17 karede sapma 0,4 / 255
-/** Yüzden kaçan ışının gördüğü oda: önü renksiz (mavi fon gölgeyi morartıyordu), arkası fon. 6,3 kat (kenar lambası daralınca 5'ten): beyaz stüdyo duvarları; portrelerin gölgesi alttan bir kutuyu değil her yandan gelen ışığı istiyor (dört açıda en küçük kareler). */ const ODA = 6.3;
+const FON_M = vec2f(0.44, -0.144); const FON_S = vec2f(0.74, 0.50); const FON_R = vec3f(0.99, 1.0, 1.015); const FON_A = 0.385; const FON_B = 0.06; // 17 karede sapma 0,4 / 255
+/** Yüzden kaçan ışının gördüğü oda: önü renksiz (mavi fon gölgeyi morartıyordu), arkası fon. 6,3 kat (kenar lambası daralınca 5'ten): beyaz stüdyo duvarları; portrelerin gölgesi alttan bir kutuyu değil her yandan gelen ışığı istiyor (dört açıda en küçük kareler). */ const ODA = 19.0;
 fn oda(d: vec3f) -> vec3f { return ODA * S.fon * mix(vec3f(0.0204, 0.0199, 0.0192), vec3f(0.0329, 0.0345, 0.0378), smoothstep(0.0, -1.0, d.z)); }
 /** Karışıklık dairesinin yarıçapı, piksel; + arkada, − önde. Ters derinlik z = 0,05 / uzaklık. Fon (z = 0) zaten bulanık çizilir: 0 (yoksa siluetin yarı pikselleri fona yayılır). */
 fn daireZ(z: f32, boy: f32) -> f32 { if (z <= 0.0) { return 0.0; } let u = 0.05 / z; return clamp(S.diyafram * (u - S.odak) / u / S.odak / (2.0 * S.tan) * boy, -24.0, 24.0); }
@@ -59,3 +60,5 @@ fn daireZ(z: f32, boy: f32) -> f32 { if (z <= 0.0) { return 0.0; } let u = 0.05 
 fn daireC(z: f32, boy: f32) -> f32 { let r = daireZ(z, boy); return select(r, select(-0.01, 0.01, r >= 0.0), abs(r) < 0.01); }
 fn pcg(v: ptr<function, u32>) -> f32 { let s = *v; *v = s * 747796405u + 2891336453u; let w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return f32((w >> 22u) ^ w) / 4294967296.0; }
 fn karma(a: u32, b: u32, c: u32) -> u32 { var h = (a * 0x9E3779B1u) ^ (b * 0x85EBCA77u + 0x27D4EB2Fu); h = ((h ^ (h >> 15u)) * 0x2C1B3C6Du) ^ (c * 0xC2B2AE3Du); return (h ^ (h >> 13u)) * 0x297A2D39u; }
+/** HER: along the parting her hair lies open and the skin sees the lamps; the strands that cast the shadows stand for forty each and would close it. 1 on the line, 0 elsewhere. Place on the unrolled skin, millimetres of the pattern. */
+fn herSeam(uv: vec2f) -> f32 { let q = uv * 400.0; let back = smoothstep(352.0, 372.0, q.y); return smoothstep(mix(3.6, 1.8, back), mix(1.0, 0.2, back), abs(q.x - 199.6 - 0.5 * sin(0.27 * q.y))) * smoothstep(341.0, 347.0, q.y) * smoothstep(372.0, 354.0, q.y); }

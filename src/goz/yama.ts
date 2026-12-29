@@ -9,7 +9,7 @@ import { halBul, KAYIT, kapakKayma, kaymaUygula, kurguAl, SUTUN, YANLAR } from '
 /** Yay tablosu: göz × kapak (üst, alt) × sütun × basamak; basamak dinlenmede 0,5 mm. */
 export const BASAMAK = 25, BAS_MM = 0.5;
 export interface Yama { /** köşe UV'leri, işçide hazırlanmışsa (`cizici/yamauv.ts`) */ uv?: Float32Array<ArrayBuffer>;
-  /** Köşe başına 4 u32: kaba üçgen; b1 | b2 (unorm16); sütun | dinlenmede kenardan mm (float16); eğrilik payı (unorm16) | kapak (0–3; 4, 5: iki kapak arası, göz) << 16. */ kose: Uint32Array<ArrayBuffer>;
+  /** Köşe başına 4 u32: kaba üçgen; b1 | b2 (unorm16); sütun | dinlenmede kenardan mm (float16); eğrilik payı (unorm16) | kapak (0–3; 4, 5: iki kapak arası, göz) << 16 | mm behind the wet edge × 512 << 19. */ kose: Uint32Array<ArrayBuffer>;
   /** Yerel köşe numaraları. */ ucgen: Uint32Array<ArrayBuffer>; /** Yamanın örttüğü kaba üçgenler, bit bit. */ sil: Uint32Array<ArrayBuffer>;
   /** Kapaktaki kaba köşeler: numara; sütun | mm (float16); kapak. */ kaba: Uint32Array<ArrayBuffer>;
   /** Yay tablosunun düğümleri: kaba üçgen; b1 | b2. */ dugum: Uint32Array<ArrayBuffer>;
@@ -21,6 +21,9 @@ const F16 = new Float16Array(1), U16 = new Uint16Array(F16.buffer), yarim = (v: 
 export function yamaKur(K: Kafa): Yama {
   const nv = K.konum.length / 3, nt = K.ucgen.length / 3, A = K.asil, kap = new Int8Array(nv).fill(-1), dis = new Uint8Array(nv), S = new Float32Array(nv).fill(99), C = new Float32Array(nv), k = kurguAl(K), dugum = new Uint32Array(4 * SUTUN * BASAMAK * 2);
   YANLAR.forEach((yan, g) => { const q = k[yan]; for (let i = 0; i < q.kopya.length; i++) { const v = q.kopya[i], b = q.kopyaBas[i], t = q.on[KAYIT * b + 7]; kap[v] = 2 * g + (t & 2 ? 0 : 1); dis[v] = t & 4 ? 1 : 0; S[v] = q.s[b]; C[v] = q.on[KAYIT * b + 4]; } });
+  // How far behind the wet edge of the lid a point lies, mm (0 on the rim and on the skin): the rounded patch must not swell out between the rim and the eyeball.
+  const deep = new Float32Array(nv); for (const yan of YANLAR) { const at = (v: number, a: number): number => 1000 * K.konum[3 * v + a], ring = (n: string): number[] => ['ust', 'alt'].flatMap((a) => Array.from(K.egri[`kapak_${a}_${n}_${yan}`])), back = ring('arka'), front = ring('on'); const near = (v: number, R: number[]): number => { let d = 1e9; for (const r of R) d = Math.min(d, Math.hypot(at(v, 0) - at(r, 0), at(v, 1) - at(r, 1), at(v, 2) - at(r, 2))); return d; };
+    const wide = new Map<number, number>(back.map((r) => [r, near(r, front)])); for (const v of k[yan].kopya) { if (kap[v] < 0 || dis[v] || S[v] >= 0) continue; let d = 1e9, w = 0; for (const r of back) { const q = Math.hypot(at(v, 0) - at(r, 0), at(v, 1) - at(r, 1), at(v, 2) - at(r, 2)); if (q < d) { d = q; w = wide.get(r)!; } } deep[v] = d < 0.02 || (d < w && near(v, front) < w - 0.02) ? 0 : d; } }
   // Kapalı hâlin yeri: kenar boyu iki uç hâlin uzunundan ölçülür, kapanan kapakta da köşe kalmaz.
   const kapali = Float32Array.from(K.konum), hal = halBul(0, [0, 0], 0); kaymaUygula(kapali, kapakKayma(K, { L: hal, R: hal }));
   // Seçim: kapağın derisi, kenarı ve içinin görünen payı.
@@ -47,8 +50,8 @@ export function yamaKur(K: Kafa): Yama {
     [F, Y] = [Y, F]; [W, Yw] = [Yw, W]; [U, Yu] = [Yu, U]; nf = ny; if (!kac) break;
   }
   const kose = new Uint32Array(4 * n); for (let i = 0; i < n; i++) {
-    const t = T[i], b = [1 - B1[i] - B2[i], B1[i], B2[i]]; let C_ = 0, w = 0, ilk = -1, ayni = true; for (let e = 0; e < 3; e++) { const v = K.ucgen[3 * t + e]; C_ += b[e] * C[v]; w += b[e] * (kiyi[A[v]] ? 0 : 1); if (b[e] > 1e-6) { if (ilk < 0) ilk = kap[v]; else if (kap[v] !== ilk) ayni = false; } }
-    kose[4 * i] = t; kose[4 * i + 1] = (un16(b[1]) | (un16(b[2]) << 16)) >>> 0; kose[4 * i + 2] = (yarim(C_) | (yarim(Sv[i]) << 16)) >>> 0; kose[4 * i + 3] = un16(w) | ((ayni ? ilk : 4 + (ilk >> 1) /* iki kapağa birden değen üçgenin içi: kapağı yok, gözü belli */) << 16);
+    const t = T[i], b = [1 - B1[i] - B2[i], B1[i], B2[i]]; let C_ = 0, w = 0, ic_ = 0, ilk = -1, ayni = true; for (let e = 0; e < 3; e++) { const v = K.ucgen[3 * t + e]; C_ += b[e] * C[v]; ic_ += b[e] * deep[v]; w += b[e] * (kiyi[A[v]] ? 0 : 1); if (b[e] > 1e-6) { if (ilk < 0) ilk = kap[v]; else if (kap[v] !== ilk) ayni = false; } }
+    kose[4 * i] = t; kose[4 * i + 1] = (un16(b[1]) | (un16(b[2]) << 16)) >>> 0; kose[4 * i + 2] = (yarim(C_) | (yarim(Sv[i]) << 16)) >>> 0; if (Sv[i] < 0) w *= kis(1 + Sv[i] / 0.5, 0.05); /* the rim itself stays flat: rounded, it swelled out from under its wet cover */ kose[4 * i + 3] = un16(w) | ((ayni ? ilk : 4 + (ilk >> 1) /* iki kapağa birden değen üçgenin içi: kapağı yok, gözü belli */) << 16) | (Math.min(4095, Math.round(512 * ic_)) << 19);
   }
   // Kaba köşelerin kapak yeri: uzakta yama çizilmezken de doku aynı yerde.
   const kb: number[] = []; for (let v = 0; v < nv; v++) if (kap[v] >= 0 && S[v] < 14 && S[v] > -2) kb.push(v, yarim(C[v]) | (yarim(S[v]) << 16), kap[v], 0);
