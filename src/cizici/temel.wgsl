@@ -51,9 +51,9 @@ fn yansi(F0: f32, c: f32) -> f32 { let q = 1.0 - clamp(c, 0.0, 1.0); let q2 = q 
 fn ggx(nl: f32, nv: f32, nh: f32, a: f32) -> f32 { let a2 = a * a; let d = nh * nh * (a2 - 1.0) + 1.0; let g = 0.5 / (nl * sqrt(a2 + (1.0 - a2) * nv * nv) + nv * sqrt(a2 + (1.0 - a2) * nl * nl)); return a2 / (PI * d * d) * g * nl; }
 /** Fon perdesi: başın 1,5 m arkasında, makineye dik (stüdyo makineyle durur, adam döner). Koyu gri, sağ alta doğru açılan yumuşak degrade; sayılar on portrenin zemininden. Dönüş: ışınım. */
 fn fonu(o: vec3f, d: vec3f) -> vec3f { let h = vec3f(0.0, -0.01, 0.05); let t = (dot(h - o, S.ileri) + 1.5) / max(dot(d, S.ileri), 0.05); let q = o + t * d - h; let r = (vec2f(dot(q, S.sag), dot(q, S.ust)) - FON_M) / FON_S; return S.fon * FON_R * (FON_A + FON_B * exp(-dot(r, r))); }
-const FON_M = vec2f(0.44, -0.144); const FON_S = vec2f(0.74, 0.50); const FON_R = vec3f(0.99, 1.0, 1.015); const FON_A = 0.385; const FON_B = 0.06; // 17 karede sapma 0,4 / 255
-/** Yüzden kaçan ışının gördüğü oda: önü renksiz (mavi fon gölgeyi morartıyordu), arkası fon. 6,3 kat (kenar lambası daralınca 5'ten): beyaz stüdyo duvarları; portrelerin gölgesi alttan bir kutuyu değil her yandan gelen ışığı istiyor (dört açıda en küçük kareler). */ const ODA = 19.0;
-fn oda(d: vec3f) -> vec3f { return ODA * S.fon * mix(vec3f(0.0204, 0.0199, 0.0192), vec3f(0.0329, 0.0345, 0.0378), smoothstep(0.0, -1.0, d.z)); }
+const FON_M = vec2f(0.44, -0.144); const FON_S = vec2f(0.74, 0.50); const FON_R = vec3f(1.004, 1.0, 1.0); const FON_A = 0.385; const FON_B = 0.06; // 17 karede sapma 0,4 / 255
+/** Yüzden kaçan ışının gördüğü oda: önü renksiz (mavi fon gölgeyi morartıyordu), arkası fon. 6,3 kat (kenar lambası daralınca 5'ten): beyaz stüdyo duvarları; portrelerin gölgesi alttan bir kutuyu değil her yandan gelen ışığı istiyor (dört açıda en küçük kareler). */ const ODA = 26.0; /* HER: 19 */
+fn oda(d: vec3f) -> vec3f { return ODA * S.fon * mix(vec3f(0.0200, 0.0200, 0.0204) /* HER: neutral, was 0.0204, 0.0199, 0.0192 */, vec3f(0.0329, 0.0345, 0.0378), smoothstep(0.0, -1.0, d.z)); }
 /** Karışıklık dairesinin yarıçapı, piksel; + arkada, − önde. Ters derinlik z = 0,05 / uzaklık. Fon (z = 0) zaten bulanık çizilir: 0 (yoksa siluetin yarı pikselleri fona yayılır). */
 fn daireZ(z: f32, boy: f32) -> f32 { if (z <= 0.0) { return 0.0; } let u = 0.05 / z; return clamp(S.diyafram * (u - S.odak) / u / S.odak / (2.0 * S.tan) * boy, -24.0, 24.0); }
 /** Cismin dairesi: hiç 0 olmaz (alfada 0 fonun işareti). */

@@ -15,10 +15,10 @@ export const HER = {
     /** share of the engine's broad folds and bumps, and of its finest cells and pores */ folds: 0.10, grain: 1.15, /** how matt: 0.3 wet, 0.5 powdered */ matt: 0.355, /** shine of forehead, nose and cheekbones */ glow: 1.35 },
   /** Her lips: melanin, blood, oxygen, and how much they shine. */ lips: { tan: 0.042, flush: 0.064, oxygen: 0.80, glow: 1.25 },
   /** Freckles are melanin, so they take light like skin does. */ freckles: { strength: 1.28, size: 0.86 },
-  /** Long hair, auburn: brown-black and red pigment, and how much strands differ. Set to null for the engine's short hair. */ hair: { eumelanin: 0.85, pheomelanin: 1.55, spread: 0.80 },
-  /** Her studio, as in her pictures: one large soft lamp close to the camera, much fill, a thin rim (`Oran` in src/cizici/studyo.ts). The white room and the grey wall are in temel.wgsl (ODA, FON). */
-  light: { ana: 0.65, yan: -28, yukari: 7, boy: [1.9, 2.0] as [number, number], dolgu: 0.61, kenar: 0.12 },
-  /** The T-shirt. */ shirt: [0.0013, 0.0320, 0.0205] as [number, number, number],
+  /** Long hair, auburn: brown-black and red pigment, and how much strands differ. Set to null for the engine's short hair. */ hair: { eumelanin: 0.72, pheomelanin: 1.45, spread: 0.80 },
+  /** Her studio, solved from four of her pictures (each lamp photographed alone, then the strengths that give the picture's light on her skin): one large soft lamp beside the camera, a white room, little from the side, a trace of rim for the hair (`Oran` in src/cizici/studyo.ts). The white room and the grey wall are in temel.wgsl (ODA, FON). */
+  light: { ana: 0.66, yan: -12, yukari: 8, boy: [1.9, 2.0] as [number, number], dolgu: 0.20, kenar: 0.05 },
+  /** The T-shirt. */ shirt: [0.0014, 0.0350, 0.0230] as [number, number, number],
   /** How she sits, degrees: chin up (+) or down, and turned. The engine's man lifts his chin by 5; that shows the nostrils and makes any jaw heavy. */ pose: [0, -6] as [number, number],
   /** Shoulders and chest at 24 against the engine's body: x, y, z. */ body: [0.93, 0.95, 0.94] as [number, number, number],
   eyes: {

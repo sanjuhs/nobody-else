@@ -17,6 +17,7 @@ import { baytlar } from '../kafes/dizi.ts';
 import { katman } from '../kafes/hedef.ts';
 import { kodOku } from '../kafes/kod.ts';
 import { MOVE, STEP } from './face.ts';
+import { herMouth } from './mouth.ts';
 import { herNeck } from './neck.ts';
 
 /** How much of the measured face each age takes: a child has not grown into it yet. */
@@ -54,6 +55,7 @@ export function herShape(cage: Kafes, levels: readonly Bolum[], mirror: ArrayLik
       const y = points[3 * v + 1], free = smooth(COLLAR.bottom, COLLAR.top, y), k = age === 8 ? share * smooth(CHILD_NECK.bottom, CHILD_NECK.top, y) : share;
       for (let a = 0; a < 3; a++) { const i = 3 * v + a; points[i] += k * move[i] - free * crooked[i] + (fine ? free * (1 - stay[v]) * (fine[i] - points[i]) : 0); }
     }
+    if (age === 24) herMouth(points, 1);
     return age === 24 || age === 58 ? herNeck(points, age === 58) : points;
   };
 }
