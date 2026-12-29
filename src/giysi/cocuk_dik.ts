@@ -4,7 +4,7 @@
  */
 import { type Beden, bedenKur, bedenUcgen, ek, eli, kap, NP, NT } from './beden.ts';
 import { type DikKafa, yakaDuz } from './dik.ts';
-import { type Kalip, kalipKur, type Kumas, R, TISORT, uzak, YK } from './kalip.ts';
+import { type Kalip, kalipKur, type Kumas, R, TISORT, UC, uzak, YK } from './kalip.ts';
 import { type Aski, oturt } from './oturt.ts';
 import { gorunenDeri } from './yuzey.ts';
 /** Beden haritasının merkezi sabittir (MB); çocuk bu kadar aşağı ve geri taşınıp dikilir. */ export const TASI = [0, -59, -0.75] as const;
@@ -19,7 +19,7 @@ export function cocukBeden(o: Olcu = OLCU): (x: number, y: number, z: number) =>
 /** Kalıp: 8 yaş bedeni; etek boyu kadrajın altına inecek kadar. */
 export const COCUK: Kumas = { ...TISORT, yaka: { ...TISORT.yaka, yari: 72, on: 78, arka: 19, bant: 14.5 }, burus: 1.4, omuzEgim: 17, kay: [2, 2, -1], esne: [0.035, 0.015, 0.02] };
 /** Satırın yaka dikişinden uzaklığı: omuzda 58'inkinin ~0,66'sı (kol dikişi omuz başına düşsün), aşağıda tam boy. */
-export const uzakC = (j: number): number => { const x = Math.max(0, (j - YK) / (R - 1 - YK)); return uzak(j) * (0.64 + 0.66 * x ** 4); };
+export const uzakC = (j: number): number => { const x = Math.max(0, (j - YK) / (R - 1 - YK)); return (270 / UC) * uzak(j) * (0.64 + 0.66 * x ** 4); };
 export const askiKur = (o: Olcu): Aski => ({ s: 0.76, agir: 3, OMUZ: [[30, o.cy + 47, -40], [72, o.cy + 34, o.cz + 1], [92, o.dy + 42, o.dz - 1], [o.bx - 1, o.by + 36, o.bz - 2], [o.bx + 17, o.by + 20, o.bz], [o.bx + o.br + 1, o.by, o.bz + 2], [o.bx + o.br + 6, o.by - 37, o.bz + 4], [o.kx + o.br, -370, o.kz - 2]].map(([x, y, z]) => [x + TASI[0], y + TASI[1], z + TASI[2]] as [number, number, number]) });
 /** `K8`: 8 yaşın ağı; `P58`: 58'in oturmuş ızgarası (hangi deri görünüyor). Dönüş mm, 8 yaşın baş uzayında. */
 export function cocukDik(K8: DikKafa, K58: DikKafa, P58: Float32Array, o = OLCU, K = COCUK): { P: Float32Array; beden: Beden; L: Kalip } {

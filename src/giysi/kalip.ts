@@ -4,7 +4,7 @@ import { HER } from '../person/person.ts';
  * Izgara: A sütun (boynun çevresi; 0 = adamın sol omuz dikişi, önden dolaşır; NF = sağ omuz dikişi, sonra sırt), R satır (0 = yaka kenarı, YK = yaka dikişi, R−1 = alt uç). mm.
  * Ölçü kaynağı: erkek L tişört dikişten dikişe yaka eni 19,7, ön düşüş 11,1, arka 2,5 cm (yayımlanmış ürün ölçüsü); süprem eğilme direnci 0,0066 gf·cm²/cm → eğilme boyu ~7 mm.
  */
-export const A = 160, NF = 96, YK = 4, R = 37, N = A * R, UC = 270; /** ince ızgara: sütun başına 4 */ export const INCE = 4;
+export const A = 160, NF = 96, YK = 4, R = 45, N = A * R, /** HER: down to the waist */ UC = 410; /** ince ızgara: sütun başına 4 */ export const INCE = 4;
 export type V2 = [number, number]; export type V3 = [number, number, number];
 /** Örgü karosu (orgu.wgsl): sütun (may) eni, sıra boyu, iplik yarıçapı mm; ribana: yan yana düz / ters sütun; kat: bükülü tel sayısı. */
 export interface Orgu { en: number; boy: number; ip: number; ribana: number; kat: number; /** iplikteki tel oynaması ve kabarıklık */ tuylu: number }

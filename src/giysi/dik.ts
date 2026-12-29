@@ -3,9 +3,10 @@ import type { Kafa } from '../sozlesme/kafa.ts';
 import { type Beden, bedenKur, bedenUcgen, yokla } from './beden.ts';
 import { A, type Kumas, YK } from './kalip.ts';
 import { oturt } from './oturt.ts';
+import { layShirt } from '../person/shirt.ts';
 export interface Dikilmis { P: Float32Array; /** `uzamaKay` sonucu: sayfada hesap işçisi hazırlar, yoksa ilk gerektiğinde çizim işçisi hesaplar (60–100 ms takılma). */ uzama?: Float32Array<ArrayBuffer>; beden: Beden; ucgen: Uint32Array; ms: Record<string, number> }
 export type DikKafa = Pick<Kafa, 'konum' | 'ucgen' | 'bolge'>;
-export function dik(K: Kumas, kafa: DikKafa): Dikilmis { const ms: Record<string, number> = {}; let t = performance.now(); const an = (a: string) => { const s = performance.now(); ms[a] = Math.round(s - t); t = s; }; const ucgen = bedenUcgen(kafa), beden = bedenKur(kafa.konum, ucgen); an('beden'); const o = oturt(K, beden); an('oturt'); if (K.yaka.duz) { yakaDuz(o.P, beden, K.yaka.duz, K.yaka.kalin / 2 + 0.25); an('yaka'); } return { P: o.P, beden, ucgen, ms }; }
+export function dik(K: Kumas, kafa: DikKafa): Dikilmis { const ms: Record<string, number> = {}; let t = performance.now(); const an = (a: string) => { const s = performance.now(); ms[a] = Math.round(s - t); t = s; }; const ucgen = bedenUcgen(kafa), beden = bedenKur(kafa.konum, ucgen); an('beden'); const o = oturt(K, beden); an('oturt'); layShirt(o.P, beden); an('lay'); if (K.yaka.duz) { yakaDuz(o.P, beden, K.yaka.duz, K.yaka.kalin / 2 + 0.25); an('yaka'); } return { P: o.P, beden, ucgen, ms }; }
 /** Yakanın kenarı ve altındaki birkaç sıra `H` harmoniğe iner (dalgasız halka); deriye giren yer çevresiyle birlikte dışarı itilir: itiş tek köşede kalırsa kenar yine dalgalanır. */
 export function yakaDuz(P: Float32Array, beden: Beden, H: number, pay: number): void {
   const GEC = 7, YAY = 9, s = new Float64Array(4), itis = new Float64Array(A), yon = new Float64Array(3 * A);

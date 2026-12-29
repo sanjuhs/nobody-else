@@ -20,17 +20,24 @@ export function bedenUcgen(K: Pick<Kafa, 'konum' | 'ucgen' | 'bolge'>): Uint32Ar
 /** Koni değil kapsül: a → b, yarıçap r. */ export function kap(x: number, y: number, z: number, ax: number, ay: number, az: number, bx: number, by: number, bz: number, r: number): number { bx -= ax; by -= ay; bz -= az; x -= ax; y -= ay; z -= az; const t = Math.min(1, Math.max(0, (x * bx + y * by + z * bz) / (bx * bx + by * by + bz * bz))); x -= t * bx; y -= t * by; z -= t * bz; return Math.sqrt(x * x + y * y + z * z) - r; }
 export function eli(x: number, y: number, z: number, a: number, b: number, c: number): number { x /= a; y /= b; z /= c; const k = Math.sqrt(x * x + y * y + z * z); x /= a; y /= b; z /= c; const g = Math.sqrt(x * x + y * y + z * z); return g ? (k * (k - 1)) / g : -Math.min(a, b, c); }
 export const ek = (a: number, b: number, k: number) => { const h = Math.max(0, k - Math.abs(a - b)) / k; return Math.min(a, b) - (h * h * k) / 4; };
-/** Şablonda olmayan beden (|x| bakışımlı). Ağın olduğu yerde derinin biraz altında kalır. */
+/** HER BODY under the T-shirt (|x| symmetric, mm, measured at the engine's oldest size; person.ts `body` makes it hers): rib cage, bust, waist, shoulders and arms as a few soft solids. Where there is skin it stays a little below the skin. */
+export const FIGURE = {
+  /** middle [y, z] and half sizes [x, y, z] */ ribs: [-345, -20, 134, 200, 90], waist: [-600, -14, 112, 240, 80], hips: [-770, -20, 160, 170, 100],
+  /** the slope from the collarbones, and the bust: middle [x, y, z], half sizes */ slope: [60, -285, 24, 78, 72, 42], bust: [70, -354, 50, 62, 60, 56],
+  blades: [62, -300, -74, 76, 150, 46],
+  /** radius of shoulder and arm, and where the arm hangs at the elbow */ shoulder: 35, arm: 38, elbow: [194, -490, -22],
+} as const;
 function devam(x: number, y: number, z: number): number {
-  x = Math.abs(x); let d = eli(x, y + 372, z + 18, 178, 205, 96); d = ek(d, kap(x, y, z, 95, -206, -46, 186, -224, -36, 40), 20); d = ek(d, kap(x, y, z, 193, -236, -32, 226, -470, -20, 49), 24);
-  d = ek(d, eli(x - 76, y + 312, z - 34, 88, 72, 42), 30); d = ek(d, eli(x - 80, y + 300, z + 84, 78, 90, 34), 30); return Math.min(d, kap(x, y, z, 0, -200, -22, 0, -60, -4, 44));
+  x = Math.abs(x); const F = FIGURE, ball = (q: readonly number[]) => eli(x - q[0], y - q[1], z - q[2], q[3], q[4], q[5]), core = (q: readonly number[]) => eli(x, y - q[0], z - q[1], q[2], q[3], q[4]);
+  let d = ek(core(F.ribs), core(F.waist), 60); d = ek(d, core(F.hips), 60); d = ek(d, kap(x, y, z, 84, -202, -44, 166, -228, -36, F.shoulder), 20); d = ek(d, kap(x, y, z, 172, -246, -32, ...F.elbow, F.arm), 22);
+  d = ek(d, ball(F.slope), 34); d = ek(d, ball(F.bust), 26); d = ek(d, ball(F.blades), 30); return Math.min(d, kap(x, y, z, 0, -200, -22, 0, -60, -4, 44));
 }
 /** Derisiz devam haritası (kaba ızgarada kök arama, sonra ara değer). */
 export function devamHarita(bicim: typeof devam = devam): Float32Array {
-  const a = 73, b = 49, G = new Float64Array(a * b), o = new Float32Array(NP * NT);
+  const a = 145, b = 97, G = new Float64Array(a * b), o = new Float32Array(NP * NT);
   for (let j = 0; j < b; j++) for (let i = 0; i < a - 1; i++) {
-    const t = (j / (b - 1)) * Math.PI, f = (i / (a - 1)) * 2 * Math.PI - Math.PI, x = Math.sin(t) * Math.sin(f), y = Math.cos(t), z = Math.sin(t) * Math.cos(f); let r = 330;
-    for (let k = 0; k < 24; k++) { const e = bicim(MB[0] + r * x, MB[1] + r * y, MB[2] + r * z); r -= e * 1.05; if (Math.abs(e) < 0.12 || r < 10) break; } G[j * a + i] = r;
+    const t = (j / (b - 1)) * Math.PI, f = (i / (a - 1)) * 2 * Math.PI - Math.PI, x = Math.sin(t) * Math.sin(f), y = Math.cos(t), z = Math.sin(t) * Math.cos(f); let r = 560;
+    for (let k = 0; k < 40; k++) { const e = bicim(MB[0] + r * x, MB[1] + r * y, MB[2] + r * z); r -= e * 1.05; if (Math.abs(e) < 0.12 || r < 10) break; } G[j * a + i] = r;
   }
   for (let j = 0; j < b; j++) G[j * a + a - 1] = G[j * a]; for (let y = 0; y < NT; y++) for (let x = 0; x < NP; x++) { const u = ((x + 0.5) / NP) * (a - 1), v = ((y + 0.5) / NT) * (b - 1), i = Math.floor(u), j = Math.floor(v), s = u - i, t = v - j; o[y * NP + x] = (G[j * a + i] * (1 - s) + G[j * a + i + 1] * s) * (1 - t) + (G[(j + 1) * a + i] * (1 - s) + G[(j + 1) * a + i + 1] * s) * t; } return o;
 }
@@ -57,7 +64,7 @@ export function bedenKur(konum: Float32Array, F: Uint32Array, /** oynamış deri
     const d = (x[1] - x[0]) * (y[2] - y[0]) - (y[1] - y[0]) * (x[2] - x[0]); if (Math.abs(d) < 1e-9) continue;
     for (let r = Math.max(0, Math.ceil(Math.min(y[0], y[1], y[2]))); r <= Math.min(NT - 1, Math.max(y[0], y[1], y[2])); r++) for (let c = Math.ceil(Math.min(x[0], x[1], x[2])); c <= Math.max(x[0], x[1], x[2]); c++) {
       const u = ((x[1] - c) * (y[2] - r) - (y[1] - r) * (x[2] - c)) / d, v = ((x[2] - c) * (y[0] - r) - (y[2] - r) * (x[0] - c)) / d; if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
-      const t = ((r + 0.5) / NT) * Math.PI, f = ((c + 0.5) / NP) * DP - Math.PI, s = Math.sin(t), g = n0 * s * Math.sin(f) + n1 * Math.cos(t) + n2 * s * Math.cos(f), o = r * NP + ((c + NP) % NP), R = w / g; if (g > 0 && R > D[o] && R < 500) D[o] = R; } }
+      const t = ((r + 0.5) / NT) * Math.PI, f = ((c + 0.5) / NP) * DP - Math.PI, s = Math.sin(t), g = n0 * s * Math.sin(f) + n1 * Math.cos(t) + n2 * s * Math.cos(f), o = r * NP + ((c + NP) % NP), R = w / g; if (g > 0 && R > D[o] && R < 620) D[o] = R; } }
   const devam = dinlen?.devam ?? birlestir(D, devamHarita(bicim)); for (let o = 0; o < D.length; o++) { const w = devam[4 * o + 1], e = devam[4 * o + 2], r = devam[4 * o] + (dinlen && D[e] ? devam[4 * o + 3] * (D[e] - dinlen.h[4 * e]) : 0); h[4 * o] = D[o] ? r + w * (D[o] - r) : r; }
   duzelt?.(h); for (let j = 0; j < NT; j++) for (let i = 0; i < NP; i++) { // yüzeyin normali: F = |q| − R(φ, θ)
     const o = j * NP + i, r = h[4 * o], a = h[4 * (j * NP + ((i + 1) % NP))], b = h[4 * (j * NP + ((i + NP - 1) % NP))], c = h[4 * (Math.min(NT - 1, j + 1) * NP + i)], e = h[4 * (Math.max(0, j - 1) * NP + i)], t = ((j + 0.5) / NT) * Math.PI, f = ((i + 0.5) / NP) * DP - Math.PI, s = Math.max(0.02, Math.sin(t)), ct = Math.cos(t), sf = Math.sin(f), cf = Math.cos(f), gf = (a - b) * (NP / DP / 2) / (r * s), gt = (c - e) * (NT / Math.PI / 2) / r;
