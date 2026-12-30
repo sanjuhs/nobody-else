@@ -8,8 +8,8 @@ export type Smile = 'gulumse' | 'gul' | 'kahkaha';
 interface Fitted { muscles: Partial<Record<KasAd, number>>; /** degrees */ jaw: number; /** upper and lower lid */ lids: [number, number]; tongue?: number }
 const FITTED: Record<Smile, Fitted> = {
   /** lips closed */ gulumse: { muscles: { elmacik_buyuk: 0.42, gulme: 0.07, gamze: 0.05, goz_dis: 0.12 }, jaw: 0, lids: [0, 0.04] },
-  /** the teeth show */ gul: { muscles: { elmacik_buyuk: 0.68, gulme: 0.30, gamze: 0.15, dudak_kaldiran: 0.44, altdudak_indiren: 0.2, goz_dis: 0.16 }, jaw: 2.2, lids: [0, 0.08], tongue: -0.4 },
-  /** a laugh; the picture's own is wider still, 16 degrees */ kahkaha: { muscles: { elmacik_buyuk: 0.78, gulme: 0.36, gamze: 0.15, dudak_kaldiran: 0.32, altdudak_indiren: 0.75, goz_dis: 0.26 }, jaw: 15, lids: [0.02, 0.14], tongue: -0.5 },
+  /** the teeth show */ gul: { muscles: { elmacik_buyuk: 0.68, gulme: 0.30, gamze: 0.15, dudak_kaldiran: 0.52, altdudak_indiren: 0.36, goz_dis: 0.16 }, jaw: 2.0, lids: [0, 0.08], tongue: -0.4 },
+  /** a laugh; the picture's own is wider still, 16 degrees */ kahkaha: { muscles: { elmacik_buyuk: 0.78, gulme: 0.36, gamze: 0.15, dudak_kaldiran: 0.34, altdudak_indiren: 1.0, goz_dis: 0.26 }, jaw: 15, lids: [0.02, 0.14], tongue: -0.5 },
 };
 /** What her age does to each muscle later on (`huy/yas.ts` KAS_PAYI), and how much of a pull is left after it has been smoothed and held. */
 const LATER: Partial<Record<KasAd, number>> = { elmacik_buyuk: 1.3, gulme: 1.2, goz_dis: 0.8, agiz_ic: 0.95, kose_indiren: 1.1 }, HELD = 0.88;

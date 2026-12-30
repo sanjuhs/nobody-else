@@ -33,7 +33,7 @@ export interface HuyCikti {
   /** Gövde başın ardından gelir (~0,4 sn geç, payı az): yana ve öne mm, sol omza yatma ve sola dönme derece. Göğse ve omza uygulanır; baş `bas`ta tam. */ govde: { x: number; /** Solukla kalkması (omuz, yaka, tişört tek parça). */ y: number; z: number; yatma: number; sapma: number };
   /** v: akciğer doluluğu (olağan solukta 0–1, iç çekişte 2,5); akis 1/sn; omuz [sol, sağ] ve göğüs mm; kanat 0–1; ağızdan mı. */ nefes: { v: number; akis: number; omuz: [number, number]; gogus: number; kanat: number; agizdan: boolean };
   /** Boyunda damar atımı 0–1 (genliği ~0,2 mm); vuru/dk. */ nabiz: number; hiz: number; /** Âdemelması yolu 0–1 (18 mm). */ yutkunma: number;
-  /** Dilin ağız tabanına çekilmesi, −1…0 (dışarı hiç çıkmaz: > 0 yok); yana (hep 0); dudak ıslaklığı, gözyaşı 0–1. */ dil: [number, number]; islakDudak: number; gozyasi: number;
+  /** Dilin ağız tabanına çekilmesi, −1…0 (dışarı hiç çıkmaz: > 0 yok); HER: the tip up behind the upper teeth, 0 to 1 (only the puppet does that); dudak ıslaklığı, gözyaşı 0–1. */ dil: [number, number]; islakDudak: number; gozyasi: number;
   /** `Bakis`e: bakılacak nokta (null: kendi hâline bırak), sıkıntı 0–1, iki gözün yumulması, bu adımdaki olay. */ goz: { hedef: V3 | null; /** Hedef gerçek işaretçi (baş da katılır); değilse kendi kaçamak bakışı. */ isaret: boolean; sikinti: number; yum: number; olay: 'irkil' | 'kirp' | null };
   /** Yüz kızarması, 0–0,6. */ U: number; /** Soğukta boynun gerilmesi 0–1 (yalnız `isi` ile). */ boyunGer: number; ses: { ad: SesAd; guc: number }[];
 }

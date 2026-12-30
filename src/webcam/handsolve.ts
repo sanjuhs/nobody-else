@@ -8,9 +8,9 @@ export interface HandFound { landmarks: { x: number; y: number; z: number }[][];
 /** Your face in the picture, pixels: the point between the eyes and the distance of their outer corners. */ export interface FaceAt { x: number; y: number; e: number }
 /** The same point on her, and that distance, mm. */ const EYES = [0, 16, 62], WIDE = 88, /** focal length of a webcam, picture widths */ LENS = 0.9, PALM = [0, 1, 5, 9, 13, 17];
 
-/** How far your hands are in front of your mouth, 0 to 1: the face finder guesses what it cannot see. The mouth lies about 0.8 eye distances below the eyes. */
-export function covering(r: HandFound, face: FaceAt | null, W: number, H: number): number {
-  if (!face) return 0; let n = 0; for (const h of r.landmarks) { const hit = (x: number, y: number): void => { const dx = (x * W - face.x) / (0.36 * face.e), dy = (y * H - face.y - 0.8 * face.e) / (0.26 * face.e); n += Math.max(0, 1 - Math.max(0, Math.hypot(dx, dy) - 0.7) / 0.5); }; h.forEach((p, i) => { hit(p.x, p.y); const q = i % 4 !== 1 && i > 0 ? h[i - 1] : null; if (q) hit((p.x + q.x) / 2, (p.y + q.y) / 2); }); } return Math.min(1, n / 4);
+/** How far your hands are in front of your mouth and of your eyes, 0 to 1 each: the face finder guesses what it cannot see. The mouth lies about 0.8 eye distances below the eyes. */
+export function covering(r: HandFound, face: FaceAt | null, W: number, H: number): [number, number] {
+  const n: [number, number] = [0, 0]; if (!face) return n; for (const h of r.landmarks) { const hit = (x: number, y: number): void => { for (const [i, below, wide, tall] of [[0, 0.8, 0.36, 0.26], [1, 0.02, 0.62, 0.24]] as const) { const dx = (x * W - face.x) / (wide * face.e), dy = (y * H - face.y - below * face.e) / (tall * face.e); n[i] += Math.max(0, 1 - Math.max(0, Math.hypot(dx, dy) - 0.7) / 0.5); } }; h.forEach((p, i) => { hit(p.x, p.y); const q = i % 4 !== 1 && i > 0 ? h[i - 1] : null; if (q) hit((p.x + q.x) / 2, (p.y + q.y) / 2); }); } return [Math.min(1, n[0] / 4), Math.min(1, n[1] / 4)];
 }
 /** Her left hand and her right one. `mirror`: what you do on your left she does on that side of the screen. */
 export function placeHands(r: HandFound, face: FaceAt | null, W: number, H: number, mirror = true): [HandSeen | null, HandSeen | null] {
