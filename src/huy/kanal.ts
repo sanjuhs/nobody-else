@@ -50,6 +50,7 @@ export class Durus {
   }
 }
 /** Bütün kanalların son süzgeci (kritik sönümlü ikinci derece); hız sınırı burada uygulanır: üst üste binen işler hiçbir kası insandan hızlı oynatmaz. */
+/* a real laugh pulls the lower lip far lower than any chatter does: only this muscle may go to twice its natural measure */ for (const y of [0, 1]) SINIR[kasKanal('altdudak_indiren', y)][1] = 2;
 /** Kanalın üst sınırı. */ export const EN_COK = Float64Array.from(SINIR, (q) => q[1]); const EN_AZ = Float64Array.from(SINIR, (q) => q[0]), W = Float64Array.from(SINIR, (q) => q[2]), HIZ = Float64Array.from(SINIR, (q) => 0.98 * q[3]);
 export class Suzgec {
   readonly x = new Float64Array(KANAL_N); readonly v = new Float64Array(KANAL_N);

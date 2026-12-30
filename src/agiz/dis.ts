@@ -3,7 +3,7 @@
  * Diş uzayı: x orta çizgiden uzağa (+ uzak yan), o dışa (dudak, yanak), h kökten yana (0 = kesici kenar / tepe). Yay: `yayKur`; yer, dönme, çapraşma: `disler`.
  */
 import { kar, yum, zar, type AgizKisi, type V3 } from './kisi.ts';
-import { CORNERS, DISORDER as W } from '../person/teeth.ts';
+import { CANINE, CORNERS, DISORDER as W } from '../person/teeth.ts';
 
 /** Değme çizgisi (dişlerin yan yana değdiği eğri, üstten bakış): |x/A|ⁿ + |(z − Z)/B|ⁿ = 1, arkada düz sürer. */
 export interface Yay { ust: boolean; A: number; B: number; Z: number; n: number; boy: number; /** yay boyu s (işaretli; + adamın solu) → [x, z, tx, tz, nx, nz] (teğet +s'ye, normal dışa) */ yer(s: number): number[]; /** noktaya en yakın s ve dışa uzaklık */ iz(x: number, z: number, s0: number): [number, number]; /** ısırma düzleminin yüksekliği */ occ(z: number): number }
@@ -57,7 +57,7 @@ function kesit(d: Dis, h: number): [number, number, number, number, number] {
 /** Son `ustYuz`ün azı çukuruna yakınlığı, 0–1. */ let sonOluk = 0;
 /** Isıran yüzün yüksekliği (0 tepe; + köke doğru). */
 function ustYuz(d: Dis, x: number, o: number, k: AgizKisi): number {
-  const t = d.tur; if (!t.tepe) { const w = t.W * d.olc / 2; if (t.sivri) { const xx = x + 0.06 * w, s = 0.62 * t.sivri * (1 - 0.45 * k.duz); return Math.sqrt((s * xx) ** 2 + 0.35 + 0.5 * k.duz) - Math.sqrt(0.35 + 0.5 * k.duz); } return d.egik * x + (d.kirik ? d.kirik[1] * Math.exp(-(((x - d.kirik[0]) / d.kirik[2]) ** 4)) : 0) + 0.03 * Math.sin(1.7 * x + d.tohum) + k.duz * (0.05 * Math.sin(1.1 * x + 3.9 * d.tohum) + 0.02 * Math.sin(3.3 * x + 2.3 * d.tohum)) /* aşınmış kenar düz kesik değil */ + (0.28 * (1 - k.duz)) * (x / w) ** 4 * 0.6; }
+  const t = d.tur; if (!t.tepe) { const w = t.W * d.olc / 2; if (t.sivri) { const xx = x + 0.06 * w, s = 0.62 * CANINE * t.sivri * (1 - 0.45 * k.duz); return Math.sqrt((s * xx) ** 2 + 0.35 + 0.5 * k.duz) - Math.sqrt(0.35 + 0.5 * k.duz); } return d.egik * x + (d.kirik ? d.kirik[1] * Math.exp(-(((x - d.kirik[0]) / d.kirik[2]) ** 4)) : 0) + 0.03 * Math.sin(1.7 * x + d.tohum) + k.duz * (0.05 * Math.sin(1.1 * x + 3.9 * d.tohum) + 0.02 * Math.sin(3.3 * x + 2.3 * d.tohum)) /* aşınmış kenar düz kesik değil */ + (0.28 * (1 - k.duz)) * (x / w) ** 4 * 0.6; }
   const w = t.W * d.olc / 2, b = t.oB[2] * d.olc, eg = t.egim! * (1 - 0.35 * k.duz); let en = 9, en2 = 9; for (const [a, c, h0] of t.tepe) { const dx = x - a * w, dd = Math.hypot(dx, o - c * b), h = h0 * (1 - 0.5 * k.duz) + eg * (Math.sqrt(dd * dd + 0.5 + 0.9 * k.duz) - Math.sqrt(0.5 + 0.9 * k.duz)); if (h < en) { en2 = en; en = h; } else if (h < en2) en2 = h; }
   sonOluk = Math.exp(-(((en2 - en) / 0.42) ** 2)); return Math.min(2.6, en + 0.2 * sonOluk); // yarık: iki tepenin yamaçları kesiştiği yerde sığ oluk
 }

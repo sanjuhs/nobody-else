@@ -8,6 +8,10 @@ export interface HandFound { landmarks: { x: number; y: number; z: number }[][];
 /** Your face in the picture, pixels: the point between the eyes and the distance of their outer corners. */ export interface FaceAt { x: number; y: number; e: number }
 /** The same point on her, and that distance, mm. */ const EYES = [0, 16, 62], WIDE = 88, /** focal length of a webcam, picture widths */ LENS = 0.9, PALM = [0, 1, 5, 9, 13, 17];
 
+/** How far your hands are in front of your mouth, 0 to 1: the face finder guesses what it cannot see. The mouth lies about 0.8 eye distances below the eyes. */
+export function covering(r: HandFound, face: FaceAt | null, W: number, H: number): number {
+  if (!face) return 0; let n = 0; for (const h of r.landmarks) { const hit = (x: number, y: number): void => { const dx = (x * W - face.x) / (0.36 * face.e), dy = (y * H - face.y - 0.8 * face.e) / (0.26 * face.e); n += Math.max(0, 1 - Math.max(0, Math.hypot(dx, dy) - 0.7) / 0.5); }; h.forEach((p, i) => { hit(p.x, p.y); const q = i % 4 !== 1 && i > 0 ? h[i - 1] : null; if (q) hit((p.x + q.x) / 2, (p.y + q.y) / 2); }); } return Math.min(1, n / 4);
+}
 /** Her left hand and her right one. `mirror`: what you do on your left she does on that side of the screen. */
 export function placeHands(r: HandFound, face: FaceAt | null, W: number, H: number, mirror = true): [HandSeen | null, HandSeen | null] {
   const at = face ?? { x: W / 2, y: 0.42 * H, e: 0.16 * W }, f = LENS * Math.max(W, H), far = (f * WIDE) / at.e, m = mirror ? -1 : 1, out: [HandSeen | null, HandSeen | null] = [null, null], seen: { h: HandSeen; side: 0 | 1; sure: number }[] = [];
