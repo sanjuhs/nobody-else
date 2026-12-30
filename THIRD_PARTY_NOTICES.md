@@ -1,6 +1,6 @@
 # Third-party notices
 
-Nobody else is built on Nobody by Ediz Ege Mercan (https://github.com/EddizEge/nobody, MIT, see LICENSE). It has no runtime dependencies. The shape and the movements of her face were derived from GNM and, before that, from ICT-FaceKit, and a few small functions in the source are taken from, or closely follow,
+Nobody else is built on Nobody by Ediz Ege Mercan (https://github.com/EddizEge/nobody, MIT, see LICENSE). It has no runtime dependencies apart from the webcam's face finder, listed below, which is only loaded when someone presses the camera button. The shape and the movements of her face were derived from GNM and, before that, from ICT-FaceKit, and a few small functions in the source are taken from, or closely follow,
 published code whose licence asks for its notice to be kept. They are listed here with those notices.
 
 ## GNM Head, by Google
@@ -8,6 +8,13 @@ published code whose licence asks for its notice to be kept. They are listed her
 `src/person/face.ts` holds a head that was solved inside the identity shapes of GNM Head and then changed: resized, moved onto the cage of this engine, and sculpted.
 `src/person/expressions.ts` holds its named muscle shapes, carried over to the same cage and rescaled. No file of GNM is included.
 Source: https://github.com/google/GNM
+Licence: Apache License, Version 2.0. The full text is in [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt).
+
+## MediaPipe Tasks Vision and the Face Landmarker model, by Google
+
+`src/webcam/mediapipe/` holds four unmodified files: `vision_bundle.mjs`, `vision_wasm_internal.js` and `vision_wasm_internal.wasm` from the package `@mediapipe/tasks-vision`, and the model `face_landmarker.task`.
+(`vision_bundle.d.mts` was written here.) The build packs them into `dist/camera.js`, which turns the webcam picture into movements of her face, on the visitor's own computer.
+Copyright 2023 The MediaPipe Authors. Source: https://github.com/google-ai-edge/mediapipe
 Licence: Apache License, Version 2.0. The full text is in [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt).
 
 ## ICT-FaceKit, by the USC Institute for Creative Technologies

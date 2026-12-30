@@ -10,3 +10,4 @@ export const TEETH: Partial<AgizKisi> = { olcek: 0.975, asinma: 0.06, duz: 0.12,
 /** Rounding of the corners, against the engine's. */ export const CORNERS = 0.72;
 /** Upper and lower row, mm: in a smile the upper edge comes down to the lower lip and hides the lower row. */ export const ROWS = [-3.9, -4.4] as const;
 /** How far her upper lip may rise above the tooth edge, mm (about 10 seen from the front): past that the gums would show. */ export const SHOWN = 16;
+/** Her upper gums stand this much higher over the middle of each tooth, mm, so the whole crown shows; between the teeth they still come down to where the teeth touch. */ export const CROWN = 2.8;

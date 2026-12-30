@@ -1,0 +1,14 @@
+/* The camera button sits beside the sound button; your own small mirror opens below them. */
+#webcam { right: calc(env(safe-area-inset-right) + 54px); }
+#webcam[aria-pressed="true"] { opacity: 1; color: #ece7de; background: radial-gradient(circle, rgb(5 5 6 / .62) 17px, transparent 18px); }
+#webcam-box { position: fixed; right: calc(env(safe-area-inset-right) + 16px); top: calc(env(safe-area-inset-top) + 60px); width: 148px; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity 200ms ease, transform 200ms var(--cik), visibility 0s 200ms; pointer-events: none; }
+#webcam-box.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+#webcam-you { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: rgb(5 5 6 / .5); cursor: pointer; pointer-events: auto; }
+#webcam-you[hidden] { display: none; }
+#webcam-you:focus-visible { outline: 1.5px solid #ece7de; outline-offset: 3px; }
+#webcam-video { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transform: scaleX(-1); }
+#webcam-note { margin: 8px 2px 0; font-size: 13px; line-height: 1.4; text-wrap: balance; color: #ece7de; text-align: right; text-shadow: 0 0 12px rgb(0 0 0 / .85), 0 0 3px rgb(0 0 0 / .6); transition: opacity 400ms ease; }
+#webcam-note.quiet { opacity: 0; }
+#webcam-box:has(#webcam-you[hidden]) { width: 240px; }
+@media (max-width: 600px) { #webcam-box { width: 116px; } #webcam-note { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { #webcam-box { transform: none; } }

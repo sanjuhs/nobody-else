@@ -2,6 +2,7 @@
  * YUMUŞAK DOKU: diş eti (dört şerit: üst / alt × dudak / dil yanı), damak, yumuşak damak ve küçük dil, ağız tabanı, boğaz. Mm, baş uzayı; w = çene payı.
  * Diş eti, dişlerin gerçek ağından okunan zarfın üstüne giyilir: dönme, çapraşma, boşluk kendiliğinden işler.
  */
+import { CROWN } from '../person/teeth.ts';
 import { degme, type Dis, TUR, Yigin, type Yay } from './dis.ts';
 import { kar, yum, zar, type AgizKisi, type V3 } from './kisi.ts';
 
@@ -34,8 +35,8 @@ const SUT = 300;
 export function disEti(Y: Yigin, dis: Dis[], y: Yay, k: AgizKisi): Sirt {
   const { B, D } = zarf(Y, dis, y), r = zar(k.tohum + (y.ust ? 41 : 43)), sirali = [...dis].sort((a, b) => a.yan * a.s - b.yan * b.s), S = sirali.map((d) => d.yan * d.s), sonS = Math.max(...S) + 5.2, up = y.ust ? 1 : -1;
   // Kenar: diş ortasında en çekik, arada papil. sinir[i]: i. ile i+1. diş arasının yeri ve papil tepesi (h).
-  const ara = sirali.slice(1).map((d, i) => { const c = sirali[i], a = (S[i] * d.tur.W + S[i + 1] * c.tur.W) / (c.tur.W + d.tur.W), g = (c.gorunen + d.gorunen) / 2, on = Math.max(c.sira, d.sira) < 3, son = (q: Dis) => ((q.tur.hc[0] + q.tur.hc[1]) / 2 + degme(q)) * q.tur.L * q.olc - q.asin, deg = Math.min(son(c), son(d)); return { s: a, h: Math.min(g - 0.9, deg + 0.1 + k.ucgen * (0.15 + 0.5 * r()) * (on ? 0.62 : 0.8)) }; });
-  const kenar = (s: number, ic: boolean): number => { let i = 0; while (i < S.length - 1 && s > ara[i].s) i++; const d = sirali[i], sag = s > S[i], a = sag ? ara[i] : ara[i - 1], z = d.gorunen + (ic ? 0.2 : 0); if (!a) { const u = Math.min(1, Math.abs(s - S[i]) / (d.tur.W * 0.55)); return kar(z, z - 3.4, yum(0.5, 1.15, u)); } const u = Math.min(1, Math.abs(s - S[i]) / Math.abs(a.s - S[i])); return kar(z, ic ? kar(a.h, z, 0.25) : a.h, u ** 2.6 - 0.09 * Math.exp(-(((1 - u) / 0.12) ** 2))); /* papilin tepesi yuvarlak */ };
+  const ara = sirali.slice(1).map((d, i) => { const c = sirali[i], a = (S[i] * d.tur.W + S[i + 1] * c.tur.W) / (c.tur.W + d.tur.W), g = (c.gorunen + d.gorunen) / 2, on = Math.max(c.sira, d.sira) < 3, son = (q: Dis) => ((q.tur.hc[0] + q.tur.hc[1]) / 2 + degme(q)) * q.tur.L * q.olc - q.asin, deg = Math.min(son(c), son(d)); return { s: a, h: Math.min(g + (up > 0 ? CROWN : 0) - 0.9, deg - (up > 0 ? 0.5 : 0) /* hers fill the spaces between the teeth */ + 0.1 + k.ucgen * (0.15 + 0.5 * r()) * (on ? 0.62 : 0.8)) }; });
+  const kenar = (s: number, ic: boolean): number => { let i = 0; while (i < S.length - 1 && s > ara[i].s) i++; const d = sirali[i], sag = s > S[i], a = sag ? ara[i] : ara[i - 1], z = d.gorunen + (up > 0 ? CROWN : 0) + (ic ? 0.2 : 0); if (!a) { const u = Math.min(1, Math.abs(s - S[i]) / (d.tur.W * 0.55)); return kar(z, z - 3.4, yum(0.5, 1.15, u)); } const u = Math.min(1, Math.abs(s - S[i]) / Math.abs(a.s - S[i])); return kar(z, ic ? kar(a.h, z, 0.25) : a.h, u ** 2.6 - 0.09 * Math.exp(-(((1 - u) / 0.12) ** 2))); /* papilin tepesi yuvarlak */ };
   const sira = [-9, -0.25, 0, 0.1, 0.24, 0.45, 0.8, 1.3, 2, 2.9, 4, 5.4, 7, 9, 11.5], uc: V3[] = [], us: number[] = [];
   for (const ic of [false, true]) {
     const [G, M, C] = giydir(ic ? D : B), son = ic ? (y.ust ? 11 : 13) : sira.length, sg = ic ? -1 : 1, dal = zar(k.tohum + 77 + (ic ? 1 : 0)), f0 = [0, 1, 2, 3].map(() => 6.28 * dal());

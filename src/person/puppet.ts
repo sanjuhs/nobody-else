@@ -5,7 +5,7 @@
 import { KAS, kasKanal, type KasAd } from '../huy/kanal.ts';
 
 /** One picture's worth: muscles left and right (0 to 1, her left first), jaw in degrees, lids 0 open to 1 shut, eyes in the head and head on the neck in degrees. */
-export interface PuppetPose { muscles?: Partial<Record<KasAd, [number, number]>>; jaw?: number; jawSide?: number; lids?: [number, number]; /** lower lids, 0 to 1 */ squint?: [number, number]; eyes?: [number, number]; /** turn to her left, nod up, lean to her left shoulder */ head?: [number, number, number]; puff?: number }
+export interface PuppetPose { muscles?: Partial<Record<KasAd, [number, number]>>; jaw?: number; jawSide?: number; lids?: [number, number]; /** lower lids, 0 to 1 */ squint?: [number, number]; eyes?: [number, number]; /** turn to her left, nod up, lean to her left shoulder */ head?: [number, number, number]; puff?: number; /** angles count from the viewer, not from straight ahead */ toViewer?: boolean }
 const N = 2 * KAS.length, JAW = N, SIDE = N + 1, LID = N + 2, SQ = N + 4, EYE = N + 6, HEAD = N + 8, PUFF = N + 11, ALL = N + 12;
 export class Puppet {
   /** 0: she is herself, 1: the puppet leads. */ share = 0; private wanted = 0; readonly x = new Float64Array(ALL); private readonly v = new Float64Array(ALL); private readonly aim = new Float64Array(ALL); private quiet = 0;

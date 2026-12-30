@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { deflateRawSync } from 'node:zlib';
+import { deflateRawSync, gzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { build, defineConfig, type Plugin } from 'vite';
 
@@ -40,5 +40,13 @@ const tek = (): Plugin => ({
     sayfa.source = String(sayfa.source).replace(/\s*<script type="module"[^>]*src=[^>]*><\/script>/g, '').replace(/\s*<link rel="(stylesheet|modulepreload)"[^>]*>/g, '').replace('</head>', () => `<style>${bicem}</style>\n</head>`).replace('<noscript>', () => `<script type="module">${guvenli}</script>\n<noscript>`); /* 10 saniyelik söz betikten sonra gelir: yavaş bağlantıda sayfa inerken saymaya başlamasın */ if (!String(sayfa.source).includes(guvenli)) throw new Error('tek-dosya: index.html içinde <noscript> yok, betik konamadı');
   },
 });
+/** HER: `camera.js` beside the page, loaded only when the camera button is pressed: the worker, and the face finder's program and model as text (a page opened from disk may load a script, but not read a file). */
+const camera = (): Plugin => {
+  const at = (n: string): string => fileURLToPath(new URL(`./src/webcam/${n}`, import.meta.url)), make = async (): Promise<string> => {
+    const c = await build({ configFile: false, logLevel: 'error', build: { write: false, target: 'es2022', lib: { entry: at('finder.ts'), formats: ['iife'], name: 'x', fileName: 'x' } } }), one = [c].flat().flatMap((o) => 'output' in o ? o.output : []); if (one.length !== 1 || one[0].type !== 'chunk') throw new Error('camera: the worker is not one piece');
+    return `/* MediaPipe Face Landmarker by Google, Apache License 2.0, unmodified. See THIRD_PARTY_NOTICES.md. */\nwindow.nobodyCamera=${JSON.stringify({ worker: one[0].code, loader: readFileSync(at('mediapipe/vision_wasm_internal.js'), 'utf8'), wasm: gzipSync(readFileSync(at('mediapipe/vision_wasm_internal.wasm')), { level: 9 }).toString('base64'), model: readFileSync(at('mediapipe/face_landmarker.task')).toString('base64') })};`;
+  };
+  let made: Promise<string> | null = null; return { name: 'camera', enforce: 'post', async generateBundle() { this.emitFile({ type: 'asset', fileName: 'camera.js', source: await make() }); }, configureServer(s) { s.middlewares.use('/camera.js', (_, r, next) => { (made ??= make()).then((t) => { r.setHeader('Content-Type', 'text/javascript'); r.end(t); }, next); }); } };
+};
 /** Aletler (fener, su, fön, sıcaklık) kendiliğinden gelir, `?alet=0` kapatır. `ALET=0` ile derlenirse yalnız `?alet=1` ile gelirler. Yalnız sayfanın betiğine girer: işçilerin metni, dolayısıyla açılış deposunun sürümü iki derlemede aynıdır. */ const ALET = process.env.ALET !== '0';
-export default defineConfig({ base: './', define: { __ALET__: JSON.stringify(ALET) }, root: fileURLToPath(new URL('.', import.meta.url)), plugins: [kopru(), sade(), kod(), tek()], server: { host: '127.0.0.1', port: 5510 }, preview: { host: '127.0.0.1', port: 4510 }, build: { target: 'es2022', sourcemap: false } });
+export default defineConfig({ base: './', define: { __ALET__: JSON.stringify(ALET) }, root: fileURLToPath(new URL('.', import.meta.url)), plugins: [kopru(), sade(), kod(), tek(), camera()], server: { host: '127.0.0.1', port: 5510 }, preview: { host: '127.0.0.1', port: 4510 }, build: { target: 'es2022', sourcemap: false } });
