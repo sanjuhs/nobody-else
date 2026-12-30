@@ -369,7 +369,7 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
   /** Çizmeden `sn` saniye ileri. */
   sar(s, sn: number) { for (let i = 0; i < Math.round(sn * 60); i++) s.kare(1 / 60, false); },
   girdi(s, g: Girdi) { s.girdi(g); }, /** İlk bakışı dener. */ evi(s, o: Partial<typeof EVI>) { Object.assign(EVI, o); s.kol.eve(); },
-  durum(s) { const h = s.hal; return { ...s.kol.durum(), olcu: s.olcu, kademe: s.kademe.no, aralik: s.kademe.tempo.n, tazeleme: s.kademe.tempo.T, bas: h?.bas, goz: h?.goz.goz, ust: h?.goz.ust, kirpma: h?.goz.kirpma, rp: h?.goz.rp, hedefte: h?.goz.hedefte, kars: s.kars }; },
+  durum(s) { const h = s.hal; return { ...s.kol.durum(), olcu: s.olcu, kademe: s.kademe.no, aralik: s.kademe.tempo.n, tazeleme: s.kademe.tempo.T, bas: h?.bas, goz: h?.goz.goz, ust: h?.goz.ust, kirpma: h?.goz.kirpma, rp: h?.goz.rp, hedefte: h?.goz.hedefte, kars: s.kars, /** 1: every muscle map has arrived (they are worked out in the background after the page opens) */ maps: s.fizik ? Math.min(...s.fizik.denetim.acik) : 0, /** what each muscle pulls now, left and right */ pulls: s.fizik ? [...s.fizik.denetim.kasEk].map(([j, v]) => [j, +v.toFixed(3)]) : [] }; },
   /** Adlı deri noktasının ekrandaki yeri (−1..1) ve orada 1 mm'nin dikey payı. */
   nokta(s, ad: string) { const v = 3 * s.y.kafa.nokta[ad], P0 = [...s.y.kafa.konum.subarray(v, v + 3)] as V3, P = s.yas?.yasa(P0) ?? P0, W = s.dunyada(P), b = s.kol.bakan(), q = ekle(W, b.goz, -1), z = ic(q, b.ileri); return { x: ic(q, b.sag) / (z * b.tan * b.oran), y: ic(q, b.ust) / (z * b.tan), mm: 0.001 / (z * b.tan) }; },
   /** Bir rastgele tutuş: yüzde bir yer, bir yön, 0,15–0,8 sn; bırakır. Sonuç: derinin en kötü hâli, el takılı mı. */

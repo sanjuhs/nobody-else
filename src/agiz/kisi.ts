@@ -1,5 +1,6 @@
 /** AĞIZ KİŞİSİ: dişleri, diş etini, dili yapan sayılar; hepsi `Kisi`den (yaş, cins, tohum) türer. Uzunluk mm, açı derece. */
 import type { Kisi } from '../sozlesme/kisi.ts';
+import { TEETH } from '../person/teeth.ts';
 export type V3 = [number, number, number];
 /** Tohumlu rastgele (mulberry32): r() 0–1, r.n() yaklaşık normal (σ 1, |x| ≤ 2,4). */
 export interface Zar { (): number; n(): number }
@@ -24,6 +25,6 @@ export function agizKisi(k: Pick<Kisi, 'tohum' | 'yas' | 'erkek'>): AgizKisi {
     capras: (0.35 + 1.0 * y) * kar(0.6, 1, e) * kar(0.85, 1.15, r()), donme: kar(2.5, 6.5, y) * kar(0.75, 1, e), aralik: 0.02 + 0.03 * yum(0.4, 0.75, y) * e,
     sari: Math.min(1, kar(0.12, 0.95, y ** 0.9) * kar(0.8, 1, e)), tas: kar(0.02, 0.21, y) * kar(0.6, 1, e), catlak: Math.round(kar(0, 11, y)), dentin: 0.95 * yum(0.35, 0.8, y) * kar(0.8, 1, e), pas: kar(0.3, 0.6, y) * kar(0.8, 1, e), kizar: kar(0.15, 0.5, y) * kar(0.8, 1, e),
     // Yaşla üst dudak iner: üst diş örtülür, alt diş açılır (Vig ve Brundo 1978: 30 altı 3,4 / 0,5; 50–59: 0,5 / 2,4 mm).
-ustKenar: -54.3 - kar(3.0, -1.265, y ** 1.1) - 0.3 * (1 - e), altKenar: -54.3 + kar(-1.0, 3.295, y ** 0.6),
+ustKenar: -54.3 - kar(3.0, -1.265, y ** 1.1) - 0.3 * (1 - e), altKenar: -54.3 + kar(-1.0, 3.295, y ** 0.6), ...TEETH,
   };
 }
