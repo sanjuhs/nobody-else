@@ -10,10 +10,10 @@ published code whose licence asks for its notice to be kept. They are listed her
 Source: https://github.com/google/GNM
 Licence: Apache License, Version 2.0. The full text is in [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt).
 
-## MediaPipe Tasks Vision and the Face Landmarker model, by Google
+## MediaPipe Tasks Vision and the Face and Hand Landmarker models, by Google
 
-`src/webcam/mediapipe/` holds four unmodified files: `vision_bundle.mjs`, `vision_wasm_internal.js` and `vision_wasm_internal.wasm` from the package `@mediapipe/tasks-vision`, and the model `face_landmarker.task`.
-(`vision_bundle.d.mts` was written here.) The build packs them into `dist/camera.js`, which turns the webcam picture into movements of her face, on the visitor's own computer.
+`src/webcam/mediapipe/` holds five unmodified files: `vision_bundle.mjs`, `vision_wasm_internal.js` and `vision_wasm_internal.wasm` from the package `@mediapipe/tasks-vision`, and the models `face_landmarker.task` and `hand_landmarker.task`.
+(`vision_bundle.d.mts` was written here.) The build packs them into `dist/camera.js` and `dist/hands.js`, which turn the webcam picture into movements of her face and hands, on the visitor's own computer.
 Copyright 2023 The MediaPipe Authors. Source: https://github.com/google-ai-edge/mediapipe
 Licence: Apache License, Version 2.0. The full text is in [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt).
 

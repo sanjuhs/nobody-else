@@ -29,7 +29,7 @@ export interface Strand { kind: number; g: [number, number, number]; w: [number,
 export const HAIR = {
   count: { crown: 38400, tail: 12500, lock: 0, baby: 1400, /** loose hairs over the crown */ stray: 3400 },
   /** strand width, micrometres (real hair is 60 to 100): thin enough to look soft, thick enough to fill */ thick: 92,
-  /** wave of the loose hair: length of one wave, how far it swings, mm */ wave: [78, 11.6] as [number, number],
+  /** wave of the loose hair: length of one wave, how far it swings, mm */ wave: [116, 9.2] as [number, number],
 };
 
 const add = (a: P3, b: P3, k = 1): P3 => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
@@ -105,20 +105,20 @@ function overSkull(root: P3, R: (d: P3) => number, level: number, bump: number):
 /** Turns a smooth line into a loose wave: a flattened corkscrew that opens towards the end. */
 function wavy(line: P3[], len: number, size: number, phase: number, start = 0.08): P3[] {
   let u: P3 = unit(cross(unit(add(line[1], line[0], -1)), [0.2, 0.1, 1])), s = 0; const out: P3[] = [];
-  for (let i = 0; i < line.length; i++) { const T = unit(add(line[Math.min(i + 1, line.length - 1)], line[Math.max(i - 1, 0)], -1)); u = unit(add(u, T, -dot(u, T))); const v = cross(T, u); if (i) s += Math.hypot(...add(line[i], line[i - 1], -1)); const t = i / (line.length - 1), a = size * smooth(start, start + 0.3, t) * (0.8 + 0.35 * t), f = phase + (2 * Math.PI * s) / len + 1.7 * Math.sin(s / 52 + 5 * phase) /* no two bends alike */; out.push(add(add(line[i], u, a * Math.cos(f)), v, 0.62 * a * Math.sin(f))); }
+  for (let i = 0; i < line.length; i++) { const T = unit(add(line[Math.min(i + 1, line.length - 1)], line[Math.max(i - 1, 0)], -1)); u = unit(add(u, T, -dot(u, T))); const v = cross(T, u); if (i) s += Math.hypot(...add(line[i], line[i - 1], -1)); const t = i / (line.length - 1), a = size * smooth(start, start + 0.3, t) * (0.8 + 0.35 * t), f = phase + (2 * Math.PI * s) / len + 1.3 * Math.sin(s / 84 + 5 * phase) /* no two bends alike */; out.push(add(add(line[i], u, a * Math.cos(f)), v, 0.62 * a * Math.sin(f))); }
   return out;
 }
 
 /** What hangs closest to her head, dark and deep. */
-const INNER: P3[] = [TIE, [2, 170, -58], [1, 163, -74], [0, 147, -90], [0, 124, -103], [2, 96, -110], [5, 58, -112], [9, 6, -107], [12, -44, -102], [14, -94, -104], [15, -140, -113]];
+const INNER: P3[] = [TIE, [2, 170, -58], [1, 163, -74], [0, 147, -90], [0, 124, -103], [2, 96, -110], [5, 58, -112], [9, 6, -107], [12, -44, -102], [14, -94, -104], [15, -140, -113], [16, -190, -126], [17, -240, -134], [17, -286, -138]];
 /** Middle line of the tail: up out of the tie, over, and down behind her back. */
-const TAIL: P3[] = [TIE, [3, 178, -54], [6, 189, -76], [10, 182, -104], [15, 154, -122], [21, 106, -130], [26, 56, -133], [30, 4, -133], [32, -48, -132], [33, -98, -131], [33, -146, -134], [32, -190, -140], [31, -214, -144]];
+const TAIL: P3[] = [TIE, [3, 178, -54], [6, 189, -76], [10, 182, -104], [15, 154, -122], [21, 106, -130], [26, 56, -133], [30, 4, -133], [32, -48, -132], [33, -98, -131], [33, -146, -134], [32, -190, -140], [31, -238, -146], [29, -286, -149], [27, -334, -150], [25, -376, -150]];
 /** Shorter layers that spill out of the tie to both sides before they join the rest: a fountain, wider than her head is there. */
 const TOP: P3[][] = [
-  [TIE, [-8, 178, -42], [-26, 189, -47], [-47, 180, -62], [-62, 152, -86], [-70, 112, -110], [-72, 62, -127], [-65, 14, -136], [-49, -36, -138], [-41, -90, -137], [-34, -146, -138]],
-  [TIE, [10, 178, -41], [29, 190, -44], [51, 180, -54], [70, 152, -72], [86, 112, -90], [97, 62, -104], [104, 8, -114], [105, -44, -120], [99, -98, -126], [92, -146, -132], [84, -180, -140]],
-  [TIE, [-3, 182, -44], [-8, 199, -56], [-15, 196, -84], [-24, 168, -114], [-32, 118, -137], [-36, 62, -149], [-34, 6, -153], [-28, -50, -151], [-22, -102, -147], [-18, -156, -147]],
-  [TIE, [5, 181, -42], [15, 197, -50], [31, 194, -72], [46, 168, -98], [58, 120, -118], [68, 66, -130], [76, 10, -136], [82, -44, -140], [86, -96, -142], [84, -148, -148], [80, -196, -158]],
+  [TIE, [-8, 178, -42], [-26, 189, -47], [-47, 180, -62], [-62, 152, -86], [-70, 112, -110], [-72, 62, -127], [-65, 14, -136], [-49, -36, -138], [-41, -90, -137], [-34, -146, -138], [-28, -200, -143], [-24, -254, -148], [-20, -304, -150]],
+  /* over her left shoulder */ [TIE, [10, 178, -41], [29, 190, -44], [51, 180, -54], [70, 152, -72], [86, 112, -88], [97, 62, -96], [104, 8, -92], [106, -44, -78], [106, -94, -54], [104, -138, -22], [101, -178, 16], [97, -218, 52], [93, -258, 80], [89, -298, 104], [86, -336, 120]],
+  [TIE, [-3, 182, -44], [-8, 199, -56], [-15, 196, -84], [-24, 168, -114], [-32, 118, -137], [-36, 62, -149], [-34, 6, -153], [-28, -50, -151], [-22, -102, -147], [-18, -156, -147], [-14, -210, -150], [-10, -264, -153], [-6, -318, -153]],
+  [TIE, [5, 181, -42], [15, 197, -50], [31, 194, -72], [46, 168, -98], [58, 120, -118], [68, 66, -130], [76, 10, -136], [84, -44, -136], [90, -94, -118], [94, -138, -84], [96, -166, -40], [96, -190, 6], [94, -226, 46], [91, -264, 76], [87, -304, 100]],
 ];
 /** Short wisps, her left side; the same again on her right with small changes. */
 const LOCKS: { line: P3[]; n: number; r: number; share: number }[] = [
@@ -127,8 +127,8 @@ const LOCKS: { line: P3[]; n: number; r: number; share: number }[] = [
 
 /** The dark inside of the fountain: without it one looks through under the arches and sees the wall. */
 const BELOW: P3[][] = [
-  [TIE, [-6, 171, -50], [-20, 174, -57], [-36, 165, -70], [-47, 142, -88], [-53, 108, -106], [-54, 60, -117], [-47, 10, -116], [-36, -44, -110], [-29, -96, -112]],
-  [TIE, [8, 171, -50], [23, 175, -57], [39, 167, -66], [53, 144, -78], [65, 108, -92], [76, 58, -106], [84, 6, -116], [88, -46, -122], [88, -98, -128]],
+  [TIE, [-6, 171, -50], [-20, 174, -57], [-36, 165, -70], [-47, 142, -88], [-53, 108, -106], [-54, 60, -117], [-47, 10, -116], [-36, -44, -110], [-29, -96, -112], [-22, -150, -124], [-16, -206, -134]],
+  [TIE, [8, 171, -50], [23, 175, -57], [39, 167, -66], [53, 144, -78], [65, 108, -92], [76, 58, -104], [86, 6, -108], [92, -46, -98], [96, -96, -72], [98, -140, -34], [97, -176, 8], [94, -214, 46], [90, -252, 74]],
 ];
 
 /** How far the guides of one big lock draw together: between the locks one sees into the dark. */ const PULL = 0.80;
@@ -160,8 +160,8 @@ export function groom(kafa: Pick<Kafa, 'konum' | 'ucgen' | 'bolge'>, seed: numbe
   // Neighbours wave together: some seventeen big locks, each a handful of guides. If every guide had its own wave the tail would look crimped.
   const locks = Array.from({ length: 19 }, (_, i) => { const a = i * 2.39996, d = Math.sqrt((i + 0.4) / 19); return { cx: Math.cos(a) * d, cz: Math.sin(a) * d, phase: 1.9 * Math.cos(a) * d + 1.3 * Math.sin(a) * d + 0.9 * bell(), wave: HAIR.wave[0] * (1 + 0.16 * bell()), swing: HAIR.wave[1] * (0.25 + 1.0 * r()), tone: 0.62 * bell(), x: 4 * bell(), y: 4 * bell(), z: 3.5 * bell() }; }), bigLock = (x: number, z: number): (typeof locks)[0] => locks.reduce((b, l) => ((l.cx - x) ** 2 + (l.cz - z) ** 2 < (b.cx - x) ** 2 + (b.cz - z) ** 2 ? l : b));
   const tailAt: { i: number; o: P3; share: number }[] = [], lockTone = new Map<number, number>();
-  for (const [line, n, wide, deep, share] of [[TAIL, 66, 66, 25, 1], [INNER, 20, 60, 8, 1.1], [TOP[0], 19, 14, 15, 1.05], [TOP[1], 20, 15, 15, 1.45], [TOP[2], 17, 22, 12, 0.85], [TOP[3], 17, 19, 14, 0.8], [BELOW[0], 13, 15, 9, 0.85], [BELOW[1], 13, 13, 9, 0.8]] as [P3[], number, number, number, number][]) for (let j = 0; j < n; j++) {
-    const a = j * 2.39996, d = Math.sqrt((j + 0.5) / n), big = bigLock(Math.cos(a) * d, Math.sin(a) * d), o: P3 = [Math.cos(a) * d, 0.35 * Math.sin(3 * a) * d, Math.sin(a) * d], cut = 0.82 + 0.18 * r(), knots = line.map((q, i): P3 => { const t = i / (line.length - 1), w = i === 0 ? 0 : (0.42 + 0.58 * smooth(0.04, 0.42, t)) * (1 - 0.36 * smooth(0.62, 1, t)), pull = PULL * smooth(0.06, 0.42, t), ox = o[0] + pull * (big.cx - o[0]), oz = o[2] + pull * (big.cz - o[2]); return add(i === 0 ? [q[0] + o[0] * BUNCH, q[1], q[2] + o[2] * BUNCH] : [q[0] + ox * wide * w, q[1] + o[1] * wide * w * (1 - pull), q[2] + oz * deep * w], [big.x + bell() * 1.7, big.y + bell() * 1.7, big.z + bell() * 1.7], smooth(0, 0.2, t)); });
+  for (const [line, n, wide, deep, share] of [[TAIL, 66, 66, 25, 1], [INNER, 20, 60, 8, 1.1], [TOP[0], 19, 14, 15, 1.05], [TOP[1], 20, 21, 15, 1.45], [TOP[2], 17, 22, 12, 0.85], [TOP[3], 17, 23, 15, 0.8], [BELOW[0], 13, 15, 9, 0.85], [BELOW[1], 13, 13, 9, 0.8]] as [P3[], number, number, number, number][]) for (let j = 0; j < n; j++) {
+    const a = j * 2.39996, d = Math.sqrt((j + 0.5) / n), big = bigLock(Math.cos(a) * d, Math.sin(a) * d), o: P3 = [Math.cos(a) * d, 0.35 * Math.sin(3 * a) * d, Math.sin(a) * d], cut = 0.82 + 0.18 * r(), knots = line.map((q, i): P3 => { const t = i / (line.length - 1), w = i === 0 ? 0 : (0.42 + 0.58 * smooth(0.04, 0.42, t)) * (1 - 0.24 * smooth(0.62, 1, t)), pull = PULL * smooth(0.06, 0.42, t), ox = o[0] + pull * (big.cx - o[0]), oz = o[2] + pull * (big.cz - o[2]); return add(i === 0 ? [q[0] + o[0] * BUNCH, q[1], q[2] + o[2] * BUNCH] : [q[0] + ox * wide * w, q[1] + o[1] * wide * w * (1 - pull), q[2] + oz * deep * w], [big.x + bell() * 1.7, big.y + bell() * 1.7, big.z + bell() * 1.7], smooth(0, 0.2, t)); });
     const smoothLine = curve(knots), ph = big.phase + 0.26 * bell(); tailAt.push({ i: guides.length, o, share }); lockTone.set(guides.length, big.tone + (line === INNER || BELOW.includes(line) ? 0.45 : 0)); guides.push({ kind: KIND.tail, root: knots[0], p: wavy(curve(smoothLine.slice(0, Math.ceil(POINTS * cut))), big.wave * (1 + 0.04 * bell()), big.swing * (0.85 + 0.3 * r()), ph), free: 1 });
   }
 

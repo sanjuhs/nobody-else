@@ -28,7 +28,7 @@ const TEMEL: KasTanim[] = [
   { ad: 'kanat_acan', eb: '38', yol: [[33, -24, 88, 4], [26, -22, 93, 2], [19, -21, 101, 1.5]], sigma: 5.0, k: 183e3, c: 0.6, iz: 'al', hedef: [1.5, 0, 0] },
 ];
 /** Lifi ağa yazılmayan (yalnız çekiş) kaslar: `huy` ilk 17'nin sırasına bağlı, yenisi SONA eklenir. */
-const EK: KasTanim[] = ([['dudak_huni', '22', 'ust_dudak_orta', [0, 1, 6]], ['dudak_bastir', '24', 'ust_dudak_orta', [0, -1, -3]], ['dudak_ice', '28', 'alt_dudak_orta', [0, 2, -9]], ['boyun', '21', 'gerdan', [3, -7, 4]], ['girtlak', '80', 'tiroid', [0, 14, 0]], ['yanak_sisir', '34', 'yanak_alt', [9, 0, 6]]] as const).map(([ad, eb, iz, hedef]) => ({ ad, eb, yol: [], sigma: 1, k: 0, c: 0, iz, hedef: [...hedef] }));
+const EK: KasTanim[] = ([['dudak_huni', '22', 'ust_dudak_orta', [0, 1, 6]], ['dudak_bastir', '24', 'ust_dudak_orta', [0, -1, -3]], ['dudak_ice', '28', 'alt_dudak_orta', [0, 2, -9]], ['boyun', '21', 'gerdan', [3, -7, 4]], ['girtlak', '80', 'tiroid', [0, 14, 0]], ['yanak_sisir', '34', 'yanak_alt', [9, 0, 6]], /* HER: lips brought together over an open jaw */ ['dudak_kapa', '8', 'ust_dudak_orta', [0, -3, 0]]] as const).map(([ad, eb, iz, hedef]) => ({ ad, eb, yol: [], sigma: 1, k: 0, c: 0, iz, hedef: [...hedef] }));
 export const KASLAR: KasTanim[] = [...TEMEL, ...EK];
 const CEK: Record<string, number[][]> = {
   alin_ic: [[13, 35, 99, 13, 2, 10.5, 0, 22], [14, 56, 97, 15, 0.6, 6, 0, 10], [0, 36, 99, 9, 0, 6.4, 0, 10]],

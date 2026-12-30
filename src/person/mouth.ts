@@ -1,5 +1,5 @@
 /**
- * HER TOP LIP. The measured cage is too coarse for what makes a mouth hers: the groove between nose and lip with its two soft ridges, the two peaks and the dip
+ * HER LIPS. The measured cage is too coarse for what makes a mouth hers: the groove between nose and lip with its two soft ridges, the two peaks and the dip
  * of the bow, and sides that sweep in towards the corners. They were read off her front picture and are modelled here on the fine mesh, in millimetres at 24.
  */
 type Points = Float32Array | Float64Array;
@@ -15,8 +15,10 @@ export function lipMove(x: number, y: number): [up: number, out: number] {
   out += 0.30 * bell(d - 0.1, 0.9) * smooth(23, 15, ax); /* the pale rim of the red */ out += 0.45 * bell(ax, 4.2) * bell(y + 46.2, 2.3) /* small swelling in the middle */ + 0.22 * bell(ax - 9.5, 4.5) * bell(y + 45.6, 2.2) - 0.30 * bell(ax - 5.0, 2.2) * bell(y + 47.4, 1.6);
   return [up, out];
 }
+/** The bottom lip, read off her side view: it comes as far forward as the top one, round and full, over a soft hollow above the chin. How far it moves out at a place on its front, mm. */
+export function lowerOut(x: number, y: number): number { const ax = Math.abs(x), side = smooth(25, 9, ax); return side * (3.1 * smooth(-48.5, -55, y) * smooth(-69.5, -61.5, y) + 0.35 * bell(ax - 7, 4.5) * bell(y + 60, 3.5) /* two soft cushions */) - 1.5 * smooth(21, 7, ax) * bell(y + 71.5, 3.6); }
 /** In place; `share`: how much of it this age has. */
 export function herMouth<T extends Points>(points: T, share: number): T {
-  for (let i = 0; i < points.length; i += 3) { const x = points[i], y = points[i + 1], z = points[i + 2]; if (y > -26 || y < -54 || Math.abs(x) > 29 || z < 84 + 0.02 * (30 - Math.abs(x)) ** 1.55) continue; const [up, out] = lipMove(x, y), k = share * smooth(84, 88, z + 0.10 * Math.abs(x)); points[i + 1] += k * up; points[i + 2] += k * out; }
+  for (let i = 0; i < points.length; i += 3) { const x = points[i], y = points[i + 1], z = points[i + 2]; if (y > -26 || y < -80 || Math.abs(x) > 29 || z < 84 + 0.02 * (30 - Math.abs(x)) ** 1.55) continue; const [up, top] = y > -54 ? lipMove(x, y) : [0, 0], out = top + (y < -48.5 ? lowerOut(x, y) : 0), k = share * smooth(84, 88, z + 0.10 * Math.abs(x)); points[i + 1] += k * up; points[i + 2] += k * out; }
   return points;
 }

@@ -1,8 +1,8 @@
-![Her from the front, smiling half turned, and from the side: auburn hair combed up into a ponytail, green eyes, freckles, two turquoise butterfly clips, gold hoops, green T-shirt.](docs/her.jpg)
+![Her from the front, smiling half turned, and from the side: auburn hair combed up into a ponytail, green eyes, freckles, two turquoise butterfly clips, gold hoops, green shirt.](docs/her.jpg)
 
 # Nobody else
 
-A woman who does not exist, drawn live by your graphics card. There are no image files and no libraries in the page (the webcam's face finder is the one exception, and it only loads when you ask for it): her face is a table of small numbers, and her skin, her eyes and all 65,000 long hairs are computed while it opens. Pull her cheek, make her laugh, throw water at her, turn on the hair dryer and watch her ponytail swing, or switch on your webcam and move her face with yours.
+A woman who does not exist, drawn live by your graphics card. There are no image files and no libraries in the page (the webcam's face and hand finders are the one exception, and they only load when you ask for them): her face is a table of small numbers, and her skin, her eyes and all 65,000 long hairs are computed while it opens. Pull her cheek, make her laugh, throw water at her, turn on the hair dryer and watch her ponytail swing, or switch on your webcam and move her face with yours.
 
 **This is built on [Nobody](https://github.com/EddizEge/nobody) by [Ediz Ege Mercan](https://github.com/EddizEge).** Skin, light, eyes, water, soft tissue: everything that makes a face believable in a browser comes from that engine. We took it under its MIT license and used it to make someone else. If you like what you see, [meet the man first](https://lab.edizegemercan.com/play/nobody/).
 
@@ -15,20 +15,23 @@ You need Node 20.19 or newer in the 20 line, or 22.12 and up.
 ```sh
 npm ci
 npm run dev      # http://127.0.0.1:5510
-npm run build    # writes dist/index.html, one file of about 4 MB (2.9 MB gzipped), and dist/camera.js for the webcam
+npm run build    # writes dist/index.html, one file of about 4 MB (2.9 MB gzipped), and dist/camera.js and dist/hands.js for the webcam
 ```
 
 You also need a browser with WebGPU and `Float16Array`: Chrome or Edge 135 or newer. We built and tested her in Chrome on an Apple M4 Pro. There her face appears after about 3 seconds, everything is ready after about 10, and she runs at 30 frames per second at 1440 × 900. We have not tested Windows or phones.
 
 Put the built file on any server that uses https, because browsers keep WebGPU closed on plain http addresses. Opening it from your disk works too.
 
-## Move her face with yours
+## Move her face and hands with yours
 
-Press the camera button next to the sound button, look at her, and relax your face for a second. From then on she follows you like a mirror: head, eyes, blinks and winks, brows, smile, open mouth, pursed lips. Click the small picture of yourself to teach her your relaxed face again, and press the button once more to stop.
+![Twice from the front, smiling: one hand raised, then both, palms to you, in long green sleeves.](docs/hands.jpg)
 
-- **Your picture stays on your computer.** The face finder, Google's [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker), runs in a worker in your own browser. Nothing is uploaded, nothing is recorded, and no camera is opened before you press the button.
-- It gives 52 named movements about thirty times a second. [`src/webcam/solve.ts`](src/webcam/solve.ts) turns them into pulls on her own muscles, so her skin, her breathing and the weight of her cheeks go on as usual.
-- It needs `camera.js` (9 MB) next to `index.html`. Without that file everything else still works.
+Press the camera button next to the sound button, look at her, and relax your face for a second. From then on she follows you like a mirror: head, eyes, blinks and winks, brows, and above all your mouth while you talk. Hold up a hand and she holds up hers, finger by finger, while the camera takes a step back. Click the small picture of yourself to teach her your relaxed face again, and press the button once more to stop.
+
+- **Your picture stays on your computer.** The finders, Google's [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) and [Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker), run in two workers in your own browser. Nothing is uploaded, nothing is recorded, and no camera is opened before you press the button.
+- **Her mouth** follows 77 points on your lips and around them. We set her face to 728 different pulls of her muscles, read the same points on her each time, and stored the rule between the two (`liptable.ts`). [`src/webcam/lips.ts`](src/webcam/lips.ts) runs that rule backwards about thirty times a second: which pulls put her lips where yours are? Brows, lids and eyes follow the finder's named movements ([`solve.ts`](src/webcam/solve.ts)). Everything ends in her own muscles, so her skin, her breathing and the weight of her cheeks go on as usual.
+- **Her hands** take the joints of yours. Your face is the ruler that tells how far away they are ([`handsolve.ts`](src/webcam/handsolve.ts)). Fingers bend like hinges, the elbow hangs from her shoulder, and a hand never goes through her chest.
+- It needs `camera.js` (9 MB) and, for the hands, `hands.js` (11 MB) next to `index.html`. Without them everything else still works.
 
 ## What is ours
 
@@ -41,8 +44,9 @@ Everything that makes her *her* is in one folder, [`src/person`](src/person), in
 | [`movement.ts`](src/person/movement.ts), [`expressions.ts`](src/person/expressions.ts) | How her face moves: for each muscle, where the skin goes, from Google's GNM |
 | [`smile.ts`](src/person/smile.ts) | Her closed smile, open smile and laugh, each fitted to a picture of her |
 | [`mouth.ts`](src/person/mouth.ts), [`teeth.ts`](src/person/teeth.ts), [`cheeks.ts`](src/person/cheeks.ts) | The bow and the cleft of the upper lip, a young even row of teeth, the fullness of the cheeks |
-| [`neck.ts`](src/person/neck.ts), [`shirt.ts`](src/person/shirt.ts) | A smooth neck, the upper body, and how the T-shirt falls over it |
+| [`neck.ts`](src/person/neck.ts), [`shirt.ts`](src/person/shirt.ts) | A smooth neck, the upper body, and how the shirt falls over it |
 | [`puppet.ts`](src/person/puppet.ts) | The layer through which someone else, such as the webcam, may lead her face |
+| [`hands/shape.ts`](src/person/hands/shape.ts), [`arm.ts`](src/person/hands/arm.ts), [`hands.wgsl`](src/person/hands/hands.wgsl) | Her hands and sleeves: one formula for the shape, turned into triangles when the webcam starts; how the arm follows; skin, nails and cloth |
 | [`complexion.ts`](src/person/complexion.ts), [`paint.ts`](src/person/paint.ts), [`skin.wgsl`](src/person/skin.wgsl) | Skin tone, freckles, lips, the shine of the skin |
 | [`brows.ts`](src/person/brows.ts), [`lash.wgsl`](src/person/lash.wgsl) | How many brow hairs grow at each place, and how her lashes bend |
 | [`hair/groom.ts`](src/person/hair/groom.ts) | Long hair: about 1,150 guide curves, and the rule by which 65,000 strands follow them |
@@ -89,7 +93,7 @@ She is in her twenties, and that is the age we worked on. `?ages=1` brings back 
 
 **Hair without triangles.** Nobody combs 65,000 hairs. About a thousand guide curves are laid from the hairline over the skull to the hair tie, and each strand follows a mix of three of them with its own small wave. Compute shaders draw the strands one by one and work out how much of a pixel each one covers.
 
-**Hair that moves.** Only the 199 loose curves are simulated. Each point swings like a pendulum as long as the hair above it, which costs about half a millisecond per frame. The strands follow for free.
+**Hair that moves.** Only the 199 loose curves are simulated. Each point swings like a pendulum as long as the hair above it. Neighbours rub against each other, the tips lie on her shoulder and stay there when she nods, and nothing goes through her neck or chest. The strands follow for free.
 
 **Eyes, water, light.** The cornea bends every view ray before it meets the iris. A full glass is 34,800 particles. Three studio lamps cast soft shadows, and light that bounces from skin to skin is ray traced.
 
@@ -116,7 +120,10 @@ At rest and from the front, the landmarks of her face lie on average less than o
 
 ## What could be better
 
-- Her hair moves but does not get wet or drip, and it does not collide with her shoulders.
+- Her hair moves but does not get wet or drip, and her hands pass through it.
+- Her tongue does not follow yours.
+- In front of her chest her hands hang up to six centimetres lower than yours, so that her elbow stays out of the picture.
+- Her fingers do not press into each other or into her skin when they touch.
 - The physics is solved on the face at 58 and carried over to the other ages, as in the original.
 - Outside her twenties she is unfinished: that is why the age slider is hidden.
 - Her ponytail falls in finer, straighter strands than the thick waves in the pictures.
@@ -129,7 +136,7 @@ At rest and from the front, the landmarks of her face lie on average less than o
 | Folder | Word | What is in it |
 |---|---|---|
 | [`src/person`](src/person) | person | Everything that makes her someone else |
-| [`src/webcam`](src/webcam) | webcam | The camera button, the face finder, and your face turned into her muscles |
+| [`src/webcam`](src/webcam) | webcam | The camera button, the face and hand finders, and your face and hands turned into hers |
 | [`src/sayfa`](src/sayfa) | page | Start-up, workers, input, camera, interface, quality levels |
 | [`src/cizici`](src/cizici) | drawer | The renderer: lights, shadows, skin shading, anti-aliasing, lens and film look |
 | [`src/yontu`](src/yontu) | sculpture | The first head, a signed distance field shaped like clay |
@@ -162,13 +169,13 @@ Nobody, the engine, was directed by Ediz Ege Mercan and written by Claude Opus 5
 
 **USC Institute for Creative Technologies**, for [ICT-FaceKit](https://github.com/ICT-VGL/ICT-FaceKit) (Ruilong Li and others, *Learning Formation of Physically-Based Face Attributes*, CVPR 2020): her first version was fitted from it, and fine shapes around her lids, lips and ears still go back to it.
 
-**Google**, for [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker): it finds your face when you use the webcam (`camera.js`), and it found the landmarks while she was measured.
+**Google**, for [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) and [Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker): they find your face and hands when you use the webcam (`camera.js`, `hands.js`), and the first one found the landmarks while she was measured.
 
 Used while measuring, not part of the page: **DAViD** (Microsoft) for surface directions.
 
 The list below comes from the engine's own README.
 
-Apart from the webcam's face finder there are no libraries in the page, but the code stands on published work.
+Apart from the webcam's finders there are no libraries in the page, but the code stands on published work.
 
 Code taken from, or closely following, published code. Their notices are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), next to those of GNM and ICT-FaceKit:
 
